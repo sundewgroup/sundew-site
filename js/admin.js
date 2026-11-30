@@ -25,7 +25,7 @@ async function start() {
   try { await api("/api/admin/settings"); }
   catch (err) {
     body.innerHTML = err.status === 401
-      ? `<p class="lead">Sign in first with your admin email, then come back to this page.</p><p><a class="btn btn-dark" href="/account">Sign in</a></p>`
+      ? `<p class="lead">Sign in first with your admin email, then come back to this page.</p><p><a class="btn btn-dark" href="/account?next=/admin">Sign in</a></p>`
       : err.status === 403
         ? `<p class="lead">This account isn't an admin. Sign out on <a href="/account">My account</a> and sign in with your Sundew admin email.</p>`
         : `<p class="status">${esc(err.message)}</p>`;

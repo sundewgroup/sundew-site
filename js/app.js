@@ -141,6 +141,8 @@ async function ensureReady(el) {
     await new Promise(r => renderSignIn(el, r));
     me = await api("/api/me");
   }
+  // Admins signing in for the admin screen skip the client steps (name, card).
+  if (me.admin && new URLSearchParams(location.search).get("next") === "/admin") { location.href = "/admin"; return new Promise(() => {}); }
   if (!me.profile.name || !me.profile.phone) { await new Promise(r => renderProfile(el, me.profile, r)); me = await api("/api/me"); }
   if (!me.card) { await new Promise(r => renderCard(el, r)); me = await api("/api/me"); }
   el.innerHTML = "";

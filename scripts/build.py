@@ -304,7 +304,7 @@ page("waiver-of-liability.html", "Waiver of Liability — SUNDEW", "Sundew's wai
 page("404.html", "Page not found — SUNDEW", DESC, """<section class="banner"><h1>Page not found</h1></section>
 <section class="legal"><div class="wrap"><div class="col" style="text-align:center"><p>That page doesn&rsquo;t exist. <a href="/">Back to Sundew</a></p></div></div></section>""")
 
-APP_JS = '<script type="module" src="/js/app.js?v=3"></script>'
+APP_JS = '<script type="module" src="/js/app.js?v=4"></script>'
 
 page("book.html", "Book — SUNDEW", "Book a private airbrush spray tan with Sundew.", """<section class="app-page"><div class="wrap"><div class="col" data-app="book">
 <h1>Book your tan</h1>
@@ -325,7 +325,7 @@ page("event.html", "Book — SUNDEW", "Book your spot with Sundew.", """<section
 page("admin.html", "Admin — SUNDEW", "Sundew admin.", """<section class="app-page admin-page"><div class="wrap"><div class="col" data-admin>
 <h1>Sundew admin</h1>
 <div id="admin-body"><p class="hint">Loading…</p></div>
-</div></div></section><script type="module" src="/js/admin.js?v=1"></script>""")
+</div></div></section><script type="module" src="/js/admin.js?v=2"></script>""")
 
 page("account.html", "My account — SUNDEW", "Your Sundew appointments, custom shade and saved card.", """<section class="app-page"><div class="wrap"><div class="col" data-app="account">
 <h1>My account</h1>

@@ -1,5 +1,6 @@
 // The signed-in client's portal: profile, saved card, appointments and shade history.
 import { json, fail, body, requireClient } from "../../lib/http.js";
+import { isAdmin } from "../../lib/auth.js";
 
 export async function onRequestGet({ request, env }) {
   const { client, error } = await requireClient(request, env);
@@ -13,6 +14,7 @@ export async function onRequestGet({ request, env }) {
   ]);
   return json({
     profile: { email: client.email, name: client.name, phone: client.phone },
+    admin: isAdmin(client, env),
     card: client.payment_method ? { brand: client.card_brand, last4: client.card_last4 } : null,
     bookings: bk.results,
     shades: sh.results,
