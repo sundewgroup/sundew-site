@@ -92,9 +92,15 @@ h1, h2, h3, h4 { font-family: var(--head); font-weight: 400; letter-spacing: -0.
 .faq .answer ol { padding-left: 1.3rem; }
 .faq .answer li + li { margin-top: .3rem; }
 
-/* Instagram band */
-.follow { padding: 0 0 clamp(4rem, 8vw, 6rem); text-align: center; }
-.follow a { font-family: var(--head); font-size: clamp(1.4rem, 2.6vw, 1.9rem); text-decoration: none; border-bottom: 1px solid currentColor; }
+/* Instagram tiles */
+.follow { padding: clamp(3rem, 6vw, 5rem) 0; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.6rem, 1.5vw, 1.2rem); }
+.tile { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; background: #eee; }
+.tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.tile:hover img { transform: scale(1.03); }
+.tile.video::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(-35%, -50%);
+  border-style: solid; border-width: 14px 0 14px 24px; border-color: transparent transparent transparent rgba(255,255,255,.92); filter: drop-shadow(0 1px 3px rgba(0,0,0,.4)); }
+@media (max-width: 600px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Contact */
 .contact { padding: clamp(4.5rem, 9vw, 7rem) 0; }

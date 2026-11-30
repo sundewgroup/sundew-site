@@ -34,7 +34,7 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital@0;1&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=2">
+<link rel="stylesheet" href="/css/site.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -54,8 +54,8 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
   <p>&copy; Sundew <span id="year">2026</span> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/waiver-of-liability">Waiver of Liability</a></p>
   <a class="ig" href="{INSTAGRAM}" aria-label="Sundew on Instagram">{IG_ICON}</a>
 </footer>
-<script src="/js/config.js?v=2"></script>
-<script src="/js/site.js?v=2"></script>
+<script src="/js/config.js?v=3"></script>
+<script src="/js/site.js?v=3"></script>
 </body>
 </html>
 """
@@ -147,8 +147,21 @@ def faqs():
 </section>"""
 
 
+SQ = "https://images.squarespace-cdn.com/content/v1/67e1bbd30331b013276da1c1/"
+# Temporary: these Instagram thumbnails currently live on the Squarespace site.
+IG_TILES = [
+    (SQ + "1795909696661-SU2OU5B0T655FQQKNR10/image-asset.jpeg", INSTAGRAM, "", True),
+    (SQ + "1795909697736-3VNQ5O8RGXCU276ONEGA/image-asset.jpeg", INSTAGRAM, "", True),
+    (SQ + "1795909698963-6DLNIAS4FJWT1PD5L5WC/image-asset.jpeg", "https://www.instagram.com/p/DeR17hnjteR/", "Your tan has officially checked in at @hotelswexan.", False),
+    (SQ + "1795909700169-AFFM432WFUHUW64U4AQP/image-asset.jpeg", "https://www.instagram.com/p/DdHoD0oFKzC/", "A little color goes a long way", False),
+]
+
+
 def follow():
-    return f"""<section class="follow"><div class="wrap"><a href="{INSTAGRAM}">Follow along @sundewdallas</a></div></section>"""
+    tiles = "".join(
+        f'<a class="tile{" video" if vid else ""}" href="{href}"><img src="{src}?format=500w" alt="{escape(alt)}" loading="lazy"></a>'
+        for src, href, alt, vid in IG_TILES)
+    return f"""<section class="follow"><div class="wrap"><div class="tiles">{tiles}</div></div></section>"""
 
 
 def contact():
