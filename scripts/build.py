@@ -33,7 +33,7 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital@0;1&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=6">
+<link rel="stylesheet" href="/css/site.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -304,7 +304,7 @@ page("waiver-of-liability.html", "Waiver of Liability — SUNDEW", "Sundew's wai
 page("404.html", "Page not found — SUNDEW", DESC, """<section class="banner"><h1>Page not found</h1></section>
 <section class="legal"><div class="wrap"><div class="col" style="text-align:center"><p>That page doesn&rsquo;t exist. <a href="/">Back to Sundew</a></p></div></div></section>""")
 
-APP_JS = '<script type="module" src="/js/app.js?v=2"></script>'
+APP_JS = '<script type="module" src="/js/app.js?v=3"></script>'
 
 page("book.html", "Book — SUNDEW", "Book a private airbrush spray tan with Sundew.", """<section class="app-page"><div class="wrap"><div class="col" data-app="book">
 <h1>Book your tan</h1>
@@ -315,6 +315,17 @@ page("book.html", "Book — SUNDEW", "Book a private airbrush spray tan with Sun
 <div id="step-time"></div>
 <div id="step-finish"></div>
 </div></div></section>""" + APP_JS)
+
+page("event.html", "Book — SUNDEW", "Book your spot with Sundew.", """<section class="app-page"><div class="wrap"><div class="col" data-app="event">
+<div id="event-head"><p class="hint">Loading…</p></div>
+<div id="step-time"></div>
+<div id="step-finish"></div>
+</div></div></section>""" + APP_JS)
+
+page("admin.html", "Admin — SUNDEW", "Sundew admin.", """<section class="app-page admin-page"><div class="wrap"><div class="col" data-admin>
+<h1>Sundew admin</h1>
+<div id="admin-body"><p class="hint">Loading…</p></div>
+</div></div></section><script type="module" src="/js/admin.js?v=1"></script>""")
 
 page("account.html", "My account — SUNDEW", "Your Sundew appointments, custom shade and saved card.", """<section class="app-page"><div class="wrap"><div class="col" data-app="account">
 <h1>My account</h1>

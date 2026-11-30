@@ -169,3 +169,27 @@ h1, h2, h3, h4 { font-family: var(--head); font-weight: 400; letter-spacing: -0.
 .link-btn { font: inherit; font-size: 1rem; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; color: inherit; }
 .app-page .form { margin-top: .5rem; }
 .code-input { font-family: Menlo, Consolas, monospace !important; font-size: 1.6rem !important; letter-spacing: .4em; max-width: 12rem; }
+
+/* private booking page: taken spots */
+.time[disabled] { opacity: .35; text-decoration: line-through; cursor: default; }
+
+/* admin screen */
+.admin-page .col { max-width: 60rem; }
+.tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin: 1rem 0 1.5rem; border-bottom: 1px solid #000; }
+.tab { font: inherit; font-size: 1rem; background: #fff; border: 1px solid #000; border-bottom: 0; padding: .6rem 1rem; cursor: pointer; }
+.tab.on { background: #000; color: #fff; }
+.step-title.today { text-decoration: underline; }
+.admin-appt { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid #ddd; }
+.admin-appt .when { font-weight: 700; }
+.admin-appt .actions { margin-top: .6rem; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.admin-appt.status-cancelled, .admin-appt.status-no_show { opacity: .55; }
+.btn-sm { padding: .55rem .9rem; font-size: .95rem; }
+.panel { border: 1px solid #000; padding: 1.2rem; margin: 1rem 0; }
+.form.compact { gap: .8rem; margin-top: .8rem; }
+.form .check { display: flex; gap: .6rem; align-items: center; }
+.form .check input { width: auto; margin: 0; }
+.form fieldset { display: grid; gap: 1rem; }
+.hours { display: grid; gap: .4rem; }
+.hour-row { display: grid; grid-template-columns: 9rem 7rem auto 7rem; gap: .6rem; align-items: center; }
+.hour-row input[type=time] { width: 100%; }
+@media (max-width: 560px) { .admin-appt { grid-template-columns: 1fr; gap: .3rem; } .hour-row { grid-template-columns: 1fr 1fr; } .hour-row span { display: none; } }

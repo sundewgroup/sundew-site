@@ -262,8 +262,60 @@ async function accountPage(root) {
   draw();
 }
 
+// ---------- private booking page (/e/<link>) for a sorority day, apartment building or event ----------
+async function eventPage(root) {
+  const slug = decodeURIComponent(location.pathname.replace(/^\/e\//, "").replace(/\/$/, ""));
+  const head = $("#event-head", root), times = $("#step-time", root), finish = $("#step-finish", root);
+  const r = await fetch("/api/events/" + encodeURIComponent(slug));
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { head.innerHTML = `<h1>Booking page not found</h1><p class="lead">${esc(data.error || "This link isn't active.")} Please check the link you were sent, or <a href="/book">book a home visit</a>.</p>`; return; }
+  const ev = data.event;
+  document.title = ev.title + " — SUNDEW";
+  head.innerHTML = `<h1>${esc(ev.title)}</h1>
+    <p class="lead">${fmtDay(ev.starts_at)}, ${fmtTime(ev.starts_at)} to ${fmtTime(ev.ends_at)}${ev.location ? `<br>${esc(ev.location)}` : ""}<br>${money(ev.price_cents)} per tan &middot; ${ev.slot_min}-minute spots</p>
+    ${ev.description ? `<p>${esc(ev.description)}</p>` : ""}
+    <p class="hint">Pick a time, then create your Sundew account and save a card. Nothing is charged until after your tan.</p>`;
+  let start = null;
+  const draw = async (fresh) => {
+    const slots = fresh ? (await (await fetch("/api/events/" + encodeURIComponent(slug))).json()).slots : data.slots;
+    const open = slots.filter(s => s.open);
+    times.innerHTML = `<h2 class="step-title">Choose a time</h2>` + (open.length
+      ? `<div class="times">${slots.map(s => `<button class="time" type="button" data-start="${s.start}" ${s.open ? "" : "disabled"}>${fmtTime(s.start)}</button>`).join("")}</div>`
+      : `<p class="hint">Every spot is taken. Message us on Instagram to join the waitlist.</p>`);
+    times.querySelectorAll(".time:not([disabled])").forEach(b => b.addEventListener("click", () => {
+      times.querySelectorAll(".time").forEach(x => x.classList.toggle("on", x === b));
+      start = b.dataset.start; confirmStep();
+    }));
+  };
+  async function confirmStep() {
+    finish.scrollIntoView({ behavior: "smooth", block: "start" });
+    const holder = document.createElement("div"); finish.innerHTML = ""; finish.appendChild(holder);
+    let me;
+    try { me = await ensureReady(holder); } catch (err) { holder.innerHTML = `<p class="status">${esc(err.message)}</p>`; return; }
+    finish.innerHTML = `
+      <h2 class="step-title">Confirm your spot</h2>
+      <p class="summary"><strong>${esc(ev.title)}</strong><br>${fmtWhen(start)}<br>${money(ev.price_cents)}, charged after your tan to your ${esc(me.card.brand)} ending ${esc(me.card.last4)}</p>
+      <form class="form" novalidate>
+        ${ev.needs_unit ? `<label>Apartment number<input name="unit" required autocomplete="address-line2"></label>` : ""}
+        <label>Anything we should know? <small>(optional)</small><textarea name="notes" rows="3"></textarea></label>
+        <button class="btn btn-dark" type="submit">Book my spot</button>
+        <p class="status" role="status" aria-live="polite"></p>
+      </form>`;
+    const f = $("form", finish), st = $(".status", finish);
+    f.addEventListener("submit", async e => {
+      e.preventDefault(); st.textContent = "Booking…";
+      try {
+        await api("/api/bookings", { method: "POST", body: { event: slug, start, unit: f.unit?.value, notes: f.notes.value } });
+        finish.innerHTML = `<h2 class="step-title">You're booked.</h2><p class="summary">${esc(ev.title)}<br>${fmtWhen(start)}</p><p><a class="btn btn-dark" href="/account">See my appointments</a></p>`;
+        times.innerHTML = "";
+      } catch (err) { st.textContent = err.message; if (err.status === 409) draw(true); }
+    });
+  }
+  draw(false);
+}
+
 const root = document.querySelector("[data-app]");
 if (root) {
-  const run = root.dataset.app === "book" ? bookingPage : accountPage;
+  const run = { book: bookingPage, event: eventPage }[root.dataset.app] || accountPage;
   run(root).catch(err => { root.insertAdjacentHTML("beforeend", `<p class="status">${esc(err.message)}</p>`); });
 }
