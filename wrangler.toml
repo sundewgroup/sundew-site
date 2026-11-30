@@ -1,0 +1,16 @@
+# Cloudflare Pages settings for the Sundew site.
+name = "sundew-site"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sundew-db"
+database_id = "eec33fc4-4cd3-4427-9435-ed7de2b14db4"
+
+# Public settings (not secret). Secret keys are added in the Cloudflare dashboard, never here.
+[vars]
+ADMIN_EMAILS = "manderz0703@yahoo.com,business@sundewgroup.com"
+FIREBASE_PROJECT_ID = ""
+FIREBASE_API_KEY = ""
+STRIPE_PUBLISHABLE_KEY = ""

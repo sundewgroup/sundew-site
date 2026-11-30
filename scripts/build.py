@@ -33,7 +33,7 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital@0;1&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=4">
+<link rel="stylesheet" href="/css/site.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -50,11 +50,11 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
 </main>
 <footer class="site-footer">
   <p>Sundew is currently serving Highland Park, Turtle Creek, and select Dallas neighborhoods. All sessions are offered by private appointment only.</p>
-  <p>&copy; Sundew <span id="year">2026</span> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/waiver-of-liability">Waiver of Liability</a></p>
+  <p>&copy; Sundew <span id="year">2026</span> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/waiver-of-liability">Waiver of Liability</a> &middot; <a href="/account">My account</a></p>
   <a class="ig" href="{INSTAGRAM}" aria-label="Sundew on Instagram">{IG_ICON}</a>
 </footer>
-<script src="/js/config.js?v=4"></script>
-<script src="/js/site.js?v=4"></script>
+<script src="/js/config.js?v=5"></script>
+<script src="/js/site.js?v=5"></script>
 </body>
 </html>
 """
@@ -303,3 +303,20 @@ page("waiver-of-liability.html", "Waiver of Liability — SUNDEW", "Sundew's wai
 
 page("404.html", "Page not found — SUNDEW", DESC, """<section class="banner"><h1>Page not found</h1></section>
 <section class="legal"><div class="wrap"><div class="col" style="text-align:center"><p>That page doesn&rsquo;t exist. <a href="/">Back to Sundew</a></p></div></div></section>""")
+
+APP_JS = '<script type="module" src="/js/app.js?v=1"></script>'
+
+page("book.html", "Book — SUNDEW", "Book a private airbrush spray tan with Sundew.", """<section class="app-page"><div class="wrap"><div class="col" data-app="book">
+<h1>Book your tan</h1>
+<p class="lead">Choose your appointment, then a day and time. You'll create your Sundew account and save a card; nothing is charged until after your appointment.</p>
+<h2 class="step-title">Choose your appointment</h2>
+<div class="choices" id="step-service"><p class="hint">Loading…</p></div>
+<div id="step-date"></div>
+<div id="step-time"></div>
+<div id="step-finish"></div>
+</div></div></section>""" + APP_JS)
+
+page("account.html", "My account — SUNDEW", "Your Sundew appointments, custom shade and saved card.", """<section class="app-page"><div class="wrap"><div class="col" data-app="account">
+<h1>My account</h1>
+<div id="account-body"><p class="hint">Loading…</p></div>
+</div></div></section>""" + APP_JS)
