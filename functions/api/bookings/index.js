@@ -4,8 +4,10 @@
 import { json, fail, body, requireClient } from "../../../lib/http.js";
 import { openServiceSlots, openEventSlots } from "../../../lib/calendar.js";
 import { localDate, addMinutes } from "../../../lib/time.js";
+import { notify, siteOf, later } from "../../../lib/notify.js";
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(ctx) {
+  const { request, env } = ctx;
   const { client, error } = await requireClient(request, env);
   if (error) return error;
   if (!client.name || !client.phone) return fail("Please add your name and mobile number first.", 409);
@@ -31,6 +33,7 @@ export async function onRequestPost({ request, env }) {
       .bind(client.id, service.id, slot.start.toISOString(), slot.end.toISOString(), slot.blockStart.toISOString(), slot.blockEnd.toISOString(),
         address, notes, service.price_cents, slot.blockEnd.toISOString(), slot.blockStart.toISOString()).run();
     if (!r.meta.changes) return fail("Sorry, that time was just taken. Please choose another.", 409);
+    await later(ctx, notify(env, r.meta.last_row_id, "confirmation", siteOf(request, env)));
     return json({ ok: true, id: r.meta.last_row_id });
   }
 
@@ -48,6 +51,7 @@ export async function onRequestPost({ request, env }) {
         [e.location, unit && "Unit " + unit].filter(Boolean).join(", "), notes, e.price_cents,
         e.id, slot.start.toISOString(), e.capacity_per_slot).run();
     if (!r.meta.changes) return fail("Sorry, that time was just taken. Please choose another.", 409);
+    await later(ctx, notify(env, r.meta.last_row_id, "confirmation", siteOf(request, env)));
     return json({ ok: true, id: r.meta.last_row_id });
   }
 

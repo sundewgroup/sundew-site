@@ -1,0 +1,14 @@
+# Every 30 minutes, asks the site to email day-before appointment reminders.
+# The endpoint only sends reminders that are due and each one only once.
+name: Appointment reminders
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS "${SITE_URL:-https://sundew-site.pages.dev}/api/cron/reminders"
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}

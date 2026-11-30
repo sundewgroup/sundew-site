@@ -3,8 +3,10 @@
 import { json, fail, body, requireAdmin } from "../../../../../lib/http.js";
 import { stripe } from "../../../../../lib/stripe.js";
 import { cents, text } from "../../../../../lib/admin.js";
+import { notify, siteOf, later } from "../../../../../lib/notify.js";
 
-export async function onRequestPost({ params, request, env }) {
+export async function onRequestPost(ctx) {
+  const { params, request, env } = ctx;
   const { error } = await requireAdmin(request, env);
   if (error) return error;
   const db = env.DB, b = await body(request);
@@ -34,5 +36,7 @@ export async function onRequestPost({ params, request, env }) {
     }
   }
   await db.prepare("UPDATE bookings SET status = 'completed', paid_cents = ?, payment_intent = ? WHERE id = ?").bind(paid, pi, bk.id).run();
+  // Thank-you email the first time an appointment is completed.
+  if (bk.status !== "completed") await later(ctx, notify(env, bk.id, "thanks", siteOf(request, env), { shade: shade || null }));
   return json({ ok: true, paid_cents: paid });
 }

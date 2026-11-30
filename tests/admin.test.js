@@ -190,3 +190,26 @@ test("settings: hours, prices and time off change what clients can book", async 
   open = (await call(slots, "GET", `/api/slots?service=signature&date=${day3}`)).data.slots;
   assert.ok(open.length > 0);
 });
+
+import * as reminders from "../functions/api/cron/reminders.js";
+
+test("emails: confirmation, thank-you with shade, and one reminder the day before", async () => {
+  const subjects = () => sent.map(m => m.subject);
+  assert.ok(subjects().some(s => s.startsWith("You're booked")));
+  const thanks = sent.find(m => m.subject === "Thank you for tanning with Sundew");
+  assert.ok(thanks && thanks.html.includes("Medium, violet base") && thanks.to[0] === "dee@example.com");
+  assert.equal(sent.filter(m => m.subject === "Thank you for tanning with Sundew").length, 1);   // not again on re-save
+  assert.ok(subjects().includes("Your Sundew appointment is cancelled"));
+  // an appointment 20 hours away gets exactly one reminder
+  const soon = new Date(Date.now() + 20 * 36e5), end = new Date(soon.getTime() + 36e5);
+  const cid = sqlite.prepare("SELECT id FROM clients WHERE email = 'dee@example.com'").get().id;
+  const id = Number(sqlite.prepare(`INSERT INTO bookings (client_id, service_id, starts_at, ends_at, block_start, block_end, address, price_cents)
+    VALUES (?, 'signature', ?, ?, ?, ?, '5 Elm St', 15000)`).run(cid, soon.toISOString(), end.toISOString(), soon.toISOString(), end.toISOString()).lastInsertRowid);
+  const n = sent.length;
+  const r1 = await call(reminders, "GET", "/api/cron/reminders");
+  assert.equal(r1.data.sent, 1);
+  assert.match(sent.at(-1).subject, /^Reminder: your Sundew tan/);
+  assert.equal((await call(reminders, "GET", "/api/cron/reminders")).data.sent, 0);
+  assert.equal(sent.length, n + 1);
+  assert.ok(sqlite.prepare("SELECT reminder_sent_at FROM bookings WHERE id = ?").get(id).reminder_sent_at);
+});
