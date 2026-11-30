@@ -11,6 +11,6 @@ database_id = "eec33fc4-4cd3-4427-9435-ed7de2b14db4"
 # Public settings (not secret). Secret keys are added in the Cloudflare dashboard, never here.
 [vars]
 ADMIN_EMAILS = "amandamfobrien@gmail.com,manderz0703@yahoo.com,business@sundewgroup.com"
-STRIPE_PUBLISHABLE_KEY = "pk_test_51UhMmrRuX1YRWTQvemNf6WZ6VLYZoHs55XekojcpVoysd5qhpbKsA6b7CRgvmr2gJTQUbsPmFWYXsAc8ICUWVAcs008ykKRhqc"
+STRIPE_PUBLISHABLE_KEY = "pk_test_51UhOyFRsCBlEFOb99ZMxjshY13sksYYHGdYlPGgYidYaFCOzvWyy7AeYYxQ8ovUWtIoShRdlhhJwVHoqH28232NV00cuaeRPUU"
 EMAIL_FROM = "Sundew <bookings@sundewgroup.com>"
 EMAIL_REPLY_TO = "business@sundewgroup.com"
