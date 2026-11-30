@@ -8,8 +8,7 @@ from html import escape
 ACUITY = "https://app.acuityscheduling.com/schedule.php?owner=35236553"
 ACUITY_SIGNATURE = ACUITY + "&appointmentType=76110284"
 INSTAGRAM = "https://www.instagram.com/sundewdallas/"
-# Temporary: the hero photo's only full-size copy is on the current Squarespace site.
-HERO = "https://images.squarespace-cdn.com/content/v1/67e1bbd30331b013276da1c1/e3e6c3e7-0bda-45ce-b1f6-91b89a609eee/AmandaO_Brian-4.jpg?format=2500w"
+HERO = "/img/hero.jpg"
 
 NAV = [("/spray-tans", "Spray Tans"), ("/bridal-events", "Bridal & Events"),
        ("/sundew-private", "Sundew Private"), ("/partners", "Partners")]
@@ -34,7 +33,7 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital@0;1&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=3">
+<link rel="stylesheet" href="/css/site.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -54,8 +53,8 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
   <p>&copy; Sundew <span id="year">2026</span> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/waiver-of-liability">Waiver of Liability</a></p>
   <a class="ig" href="{INSTAGRAM}" aria-label="Sundew on Instagram">{IG_ICON}</a>
 </footer>
-<script src="/js/config.js?v=3"></script>
-<script src="/js/site.js?v=3"></script>
+<script src="/js/config.js?v=4"></script>
+<script src="/js/site.js?v=4"></script>
 </body>
 </html>
 """
