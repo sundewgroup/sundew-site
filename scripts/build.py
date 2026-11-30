@@ -33,7 +33,7 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital@0;1&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site.css?v=5">
+<link rel="stylesheet" href="/css/site.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,8 +53,8 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
   <p>&copy; Sundew <span id="year">2026</span> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/waiver-of-liability">Waiver of Liability</a> &middot; <a href="/account">My account</a></p>
   <a class="ig" href="{INSTAGRAM}" aria-label="Sundew on Instagram">{IG_ICON}</a>
 </footer>
-<script src="/js/config.js?v=5"></script>
-<script src="/js/site.js?v=5"></script>
+<script src="/js/config.js?v=6"></script>
+<script src="/js/site.js?v=6"></script>
 </body>
 </html>
 """
@@ -304,7 +304,7 @@ page("waiver-of-liability.html", "Waiver of Liability — SUNDEW", "Sundew's wai
 page("404.html", "Page not found — SUNDEW", DESC, """<section class="banner"><h1>Page not found</h1></section>
 <section class="legal"><div class="wrap"><div class="col" style="text-align:center"><p>That page doesn&rsquo;t exist. <a href="/">Back to Sundew</a></p></div></div></section>""")
 
-APP_JS = '<script type="module" src="/js/app.js?v=1"></script>'
+APP_JS = '<script type="module" src="/js/app.js?v=2"></script>'
 
 page("book.html", "Book — SUNDEW", "Book a private airbrush spray tan with Sundew.", """<section class="app-page"><div class="wrap"><div class="col" data-app="book">
 <h1>Book your tan</h1>

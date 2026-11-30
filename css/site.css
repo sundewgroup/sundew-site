@@ -168,3 +168,4 @@ h1, h2, h3, h4 { font-family: var(--head); font-weight: 400; letter-spacing: -0.
 .appt { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid #ddd; }
 .link-btn { font: inherit; font-size: 1rem; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; color: inherit; }
 .app-page .form { margin-top: .5rem; }
+.code-input { font-family: Menlo, Consolas, monospace !important; font-size: 1.6rem !important; letter-spacing: .4em; max-width: 12rem; }

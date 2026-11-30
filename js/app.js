@@ -1,10 +1,4 @@
-// Sundew client app: sign-in (Firebase), saved card (Stripe), booking and the client portal.
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-  getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  sendPasswordResetEmail, sendEmailVerification, signOut,
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
+// Sundew client app: sign-in with an emailed code, saved card (Stripe), booking and the client portal.
 const TZ = "America/Chicago";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -14,74 +8,72 @@ const fmtTime = d => new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "num
 const fmtWhen = d => fmtDay(d) + " at " + fmtTime(d);
 const localDate = d => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d);
 
-let config, auth, user = null;
-const ready = (async () => {
-  config = await (await fetch("/api/config")).json();
-  if (!config.firebase) throw new Error("Sign-in isn't connected yet.");
-  auth = getAuth(initializeApp(config.firebase));
-  await new Promise(r => onAuthStateChanged(auth, u => { user = u; r(); document.dispatchEvent(new Event("sundew:auth")); }));
-})();
+let config;
+const ready = (async () => { config = await (await fetch("/api/config")).json(); })();
 
 async function api(path, opts = {}) {
-  const headers = { "Content-Type": "application/json" };
-  if (user) headers.Authorization = "Bearer " + await user.getIdToken();
-  const r = await fetch(path, { ...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const r = await fetch(path, { ...opts, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: opts.body ? JSON.stringify(opts.body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.error || "Something went wrong. Please try again."); e.status = r.status; throw e; }
   return j;
 }
 
-const authErrors = {
-  "auth/invalid-credential": "That email and password don't match.",
-  "auth/user-not-found": "There's no account with that email.",
-  "auth/wrong-password": "That email and password don't match.",
-  "auth/email-already-in-use": "There's already an account with that email. Sign in instead.",
-  "auth/weak-password": "Please use at least 8 characters.",
-  "auth/invalid-email": "Please check the email address.",
-  "auth/too-many-requests": "Too many attempts. Please wait a minute and try again.",
-};
-
-// ---------- sign in / create account ----------
+// ---------- sign in with an emailed code ----------
 function renderSignIn(el, done) {
-  let mode = "create";
-  const draw = () => {
+  let email = "";
+  const askEmail = (msg = "") => {
     el.innerHTML = `
-      <h2 class="step-title">${mode === "create" ? "Create your Sundew account" : "Sign in"}</h2>
-      <p class="hint">${mode === "create" ? "Your account keeps your appointments, your custom shade and your saved card in one place." : "Welcome back."}</p>
+      <h2 class="step-title">Your email</h2>
+      <p class="hint">We'll email you a 6-digit code. No password needed. Your Sundew account keeps your appointments, your custom shade and your saved card in one place.</p>
       <form class="form" novalidate>
-        <label>Email<input name="email" type="email" autocomplete="email" required></label>
-        <label>Password<input name="password" type="password" autocomplete="${mode === "create" ? "new-password" : "current-password"}" minlength="8" required></label>
-        <button class="btn btn-dark" type="submit">${mode === "create" ? "Create account" : "Sign in"}</button>
-        <p class="status" role="status" aria-live="polite"></p>
-      </form>
-      <p class="switch">${mode === "create" ? 'Already have an account? <a href="#" data-mode="signin">Sign in</a>' : 'New to Sundew? <a href="#" data-mode="create">Create an account</a> &middot; <a href="#" data-reset>Forgot password?</a>'}</p>`;
+        <label>Email<input name="email" type="email" inputmode="email" autocomplete="email" required value="${esc(email)}"></label>
+        <button class="btn btn-dark" type="submit">Email me a code</button>
+        <p class="status" role="status" aria-live="polite">${esc(msg)}</p>
+      </form>`;
     const f = $("form", el), st = $(".status", el);
+    f.email.focus();
     f.addEventListener("submit", async e => {
       e.preventDefault();
-      const email = f.email.value.trim(), pw = f.password.value;
-      if (!f.checkValidity()) { st.textContent = "Please enter your email and a password of at least 8 characters."; return; }
-      st.textContent = "One moment…";
-      try {
-        if (mode === "create") {
-          const c = await createUserWithEmailAndPassword(auth, email, pw);
-          sendEmailVerification(c.user).catch(() => {});
-        } else {
-          await signInWithEmailAndPassword(auth, email, pw);
-        }
-        user = auth.currentUser; done();
-      } catch (err) { st.textContent = authErrors[err.code] || "That didn't work. Please try again."; }
-    });
-    el.querySelectorAll("[data-mode]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); mode = a.dataset.mode; draw(); }));
-    const reset = $("[data-reset]", el);
-    if (reset) reset.addEventListener("click", async e => {
-      e.preventDefault();
-      const email = f.email.value.trim();
-      if (!email) { st.textContent = "Enter your email above first."; return; }
-      try { await sendPasswordResetEmail(auth, email); st.textContent = "Check your email for a link to reset your password."; }
-      catch (err) { st.textContent = authErrors[err.code] || "That didn't work. Please try again."; }
+      email = f.email.value.trim();
+      if (!f.checkValidity()) { st.textContent = "Please check your email address."; return; }
+      st.textContent = "Sending your code…"; $("button", f).disabled = true;
+      try { await api("/api/auth/start", { method: "POST", body: { email } }); askCode(); }
+      catch (err) { st.textContent = err.message; $("button", f).disabled = false; }
     });
   };
-  draw();
+  const askCode = () => {
+    el.innerHTML = `
+      <h2 class="step-title">Check your email</h2>
+      <p class="hint">We sent a 6-digit code to <strong>${esc(email)}</strong>. Keep this page open, then type the code here.</p>
+      <form class="form" novalidate>
+        <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required class="code-input"></label>
+        <button class="btn btn-dark" type="submit">Continue</button>
+        <p class="status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="switch"><button class="link-btn" data-resend disabled>Send a new code</button> &middot; <button class="link-btn" data-change>Use a different email</button></p>
+      <p class="hint spam" hidden>No email yet? Check your spam or promotions folder.</p>`;
+    const f = $("form", el), st = $(".status", el), resend = $("[data-resend]", el);
+    f.code.focus();
+    setTimeout(() => { resend.disabled = false; }, 30000);
+    setTimeout(() => { const s = $(".spam", el); if (s) s.hidden = false; }, 45000);
+    const submit = async () => {
+      const code = f.code.value.replace(/\D/g, "");
+      if (code.length !== 6) { st.textContent = "The code has 6 digits."; return; }
+      st.textContent = "Checking…";
+      try { await api("/api/auth/verify", { method: "POST", body: { email, code } }); done(); }
+      catch (err) { st.textContent = err.message; f.code.select(); }
+    };
+    f.addEventListener("submit", e => { e.preventDefault(); submit(); });
+    f.code.addEventListener("input", () => { if (f.code.value.replace(/\D/g, "").length === 6) submit(); });
+    resend.addEventListener("click", async () => {
+      resend.disabled = true; st.textContent = "Sending a new code…";
+      try { await api("/api/auth/start", { method: "POST", body: { email } }); st.textContent = "New code sent."; }
+      catch (err) { st.textContent = err.message; }
+      setTimeout(() => { resend.disabled = false; }, 30000);
+    });
+    $("[data-change]", el).addEventListener("click", () => askEmail());
+  };
+  askEmail();
 }
 
 // ---------- name and mobile ----------
@@ -142,8 +134,13 @@ async function renderCard(el, done) {
 // Walks a signed-out or new client through account, details and card. Resolves when ready to book.
 async function ensureReady(el) {
   await ready;
-  if (!user) await new Promise(r => renderSignIn(el, r));
-  let me = await api("/api/me");
+  let me;
+  try { me = await api("/api/me"); }
+  catch (err) {
+    if (err.status !== 401) throw err;
+    await new Promise(r => renderSignIn(el, r));
+    me = await api("/api/me");
+  }
   if (!me.profile.name || !me.profile.phone) { await new Promise(r => renderProfile(el, me.profile, r)); me = await api("/api/me"); }
   if (!me.card) { await new Promise(r => renderCard(el, r)); me = await api("/api/me"); }
   el.innerHTML = "";
@@ -260,7 +257,7 @@ async function accountPage(root) {
       try { await api(`/api/bookings/${b.dataset.cancel}/cancel`, { method: "POST" }); draw(); } catch (err) { alert(err.message); }
     }));
     $("[data-card]", holder).addEventListener("click", () => renderCard($(".sub", holder), draw));
-    $("[data-signout]", holder).addEventListener("click", async () => { await signOut(auth); location.href = "/"; });
+    $("[data-signout]", holder).addEventListener("click", async () => { await api("/api/auth/signout", { method: "POST" }); location.href = "/"; });
   };
   draw();
 }

@@ -11,6 +11,6 @@ database_id = "eec33fc4-4cd3-4427-9435-ed7de2b14db4"
 # Public settings (not secret). Secret keys are added in the Cloudflare dashboard, never here.
 [vars]
 ADMIN_EMAILS = "amandamfobrien@gmail.com,manderz0703@yahoo.com,business@sundewgroup.com"
-FIREBASE_PROJECT_ID = "sundew-47581"
-FIREBASE_API_KEY = "AIzaSyDIr_ADY44yjWQ8VpdMHVEOacMfXUvhVDE"
 STRIPE_PUBLISHABLE_KEY = ""
+EMAIL_FROM = "Sundew <bookings@sundewgroup.com>"
+EMAIL_REPLY_TO = "business@sundewgroup.com"

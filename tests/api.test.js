@@ -15,6 +15,9 @@ import * as cardConfirm from "../functions/api/card/confirm.js";
 import * as bookings from "../functions/api/bookings/index.js";
 import * as cancel from "../functions/api/bookings/[id]/cancel.js";
 import * as eventApi from "../functions/api/events/[slug].js";
+import * as authStart from "../functions/api/auth/start.js";
+import * as authVerify from "../functions/api/auth/verify.js";
+import * as authOut from "../functions/api/auth/signout.js";
 
 // ---- D1 stand-in over node:sqlite ----
 function d1(sqlite) {
@@ -28,22 +31,12 @@ function d1(sqlite) {
   return { prepare: sql => stmt(sql), batch: async list => list.map(s => s._all()) };
 }
 
-// ---- fake Google signing key + Stripe ----
-const PROJECT = "sundew-test";
-const kp = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-const jwk = { ...(await crypto.subtle.exportKey("jwk", kp.publicKey)), kid: "k1", alg: "RS256", use: "sig" };
-const b64u = b => Buffer.from(b).toString("base64url");
-async function token(uid, email) {
-  const now = Math.floor(Date.now() / 1000);
-  const h = b64u(JSON.stringify({ alg: "RS256", kid: "k1" }));
-  const p = b64u(JSON.stringify({ aud: PROJECT, iss: "https://securetoken.google.com/" + PROJECT, sub: uid, email, email_verified: true, iat: now, exp: now + 3600 }));
-  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", kp.privateKey, new TextEncoder().encode(h + "." + p));
-  return `${h}.${p}.${b64u(sig)}`;
-}
+// ---- fake Resend + Stripe ----
+const sentEmails = [];
 const stripeCalls = [];
 globalThis.fetch = async (url, opts = {}) => {
   url = String(url);
-  if (url.includes("googleapis.com")) return new Response(JSON.stringify({ keys: [jwk] }), { headers: { "cache-control": "max-age=3600" } });
+  if (url === "https://api.resend.com/emails") { sentEmails.push(JSON.parse(opts.body)); return new Response(JSON.stringify({ id: "em_1" })); }
   if (url.startsWith("https://api.stripe.com/v1")) {
     const path = url.slice(25); stripeCalls.push([opts.method, path, String(opts.body || "")]);
     const out = path === "/customers" ? { id: "cus_1" }
@@ -58,15 +51,25 @@ globalThis.fetch = async (url, opts = {}) => {
 
 const sqlite = new DatabaseSync(":memory:");
 for (const st of statements()) sqlite.exec(st);
-const env = { DB: d1(sqlite), FIREBASE_PROJECT_ID: PROJECT, FIREBASE_API_KEY: "web-key", STRIPE_SECRET_KEY: "sk_test_x", STRIPE_PUBLISHABLE_KEY: "pk_test_x" };
+const env = { DB: d1(sqlite), RESEND_API_KEY: "re_test", STRIPE_SECRET_KEY: "sk_test_x", STRIPE_PUBLISHABLE_KEY: "pk_test_x" };
 
 async function call(mod, method, path, { tok, body, params } = {}) {
   const headers = { "Content-Type": "application/json" };
-  if (tok) headers.Authorization = "Bearer " + tok;
+  if (tok) headers.Cookie = tok;
   const request = new Request("https://x.test" + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const fn = mod["onRequest" + method[0] + method.slice(1).toLowerCase()];
   const res = await fn({ request, env, params: params || {} });
-  return { status: res.status, data: await res.json() };
+  return { status: res.status, data: await res.json(), cookie: res.headers.get("Set-Cookie") };
+}
+
+// Signs in through the real code flow and returns the session cookie.
+async function signIn(email) {
+  const st = await call(authStart, "POST", "/api/auth/start", { body: { email } });
+  assert.equal(st.status, 200, JSON.stringify(st.data));
+  const code = /(\d{6})/.exec(sentEmails.at(-1).subject)[1];
+  const v = await call(authVerify, "POST", "/api/auth/verify", { body: { email, code } });
+  assert.equal(v.status, 200, JSON.stringify(v.data));
+  return v.cookie.split(";")[0];
 }
 
 // A Thursday far enough ahead to be bookable.
@@ -75,7 +78,7 @@ const at = min => localToUtc(D, min).toISOString();
 
 test("public config and services", async () => {
   const c = await call(config, "GET", "/api/config");
-  assert.equal(c.data.firebase.projectId, PROJECT);
+  assert.equal(c.data.emailReady, true);
   const s = await call(services, "GET", "/api/services");
   assert.deepEqual(s.data.services.map(x => x.id), ["signature", "bridal"]);
 });
@@ -83,13 +86,12 @@ test("public config and services", async () => {
 test("signed-out users cannot see a portal or book", async () => {
   assert.equal((await call(me, "GET", "/api/me")).status, 401);
   assert.equal((await call(bookings, "POST", "/api/bookings", { body: { service: "signature", start: at(600) } })).status, 401);
-  const forged = (await token("u1", "a@b.c")).slice(0, -4) + "AAAA";
-  assert.equal((await call(me, "GET", "/api/me", { tok: forged })).status, 401);
+  assert.equal((await call(me, "GET", "/api/me", { tok: "sundew_session=" + "ab".repeat(32) })).status, 401);
 });
 
-let A;
+let A, B;
 test("a new client must add details and a card before booking", async () => {
-  A = await token("uid-amy", "amy@example.com");
+  A = await signIn("Amy@Example.com");
   const first = await call(me, "GET", "/api/me", { tok: A });
   assert.equal(first.status, 200);
   assert.equal(first.data.card, null);
@@ -129,7 +131,7 @@ test("private event: 15-minute slots fill up and block the public calendar", asy
     VALUES ('kappa', 'Kappa Kappa Gamma', 'sorority', 'SMU', ?, ?, 15, 0, 1, 6500, 30, 30)`).run(at(14 * 60), at(15 * 60));
   const ev = await call(eventApi, "GET", "/api/events/kappa", { params: { slug: "kappa" } });
   assert.equal(ev.data.slots.length, 4);
-  const B = await token("uid-bea", "bea@example.com");
+  B = await signIn("bea@example.com");
   await call(me, "PUT", "/api/me", { tok: B, body: { name: "Bea", phone: "214-555-0101" } });
   await call(card, "POST", "/api/card", { tok: B });
   await call(cardConfirm, "POST", "/api/card/confirm", { tok: B, body: { setupIntent: "seti_1" } });
@@ -150,11 +152,44 @@ test("portal lists appointments; clients can cancel their own only", async () =>
   const p = await call(me, "GET", "/api/me", { tok: A });
   const appt = p.data.bookings.find(b => b.title === "The Sundew Signature");
   assert.ok(appt);
-  const B = await token("uid-bea", "bea@example.com");
   assert.equal((await call(cancel, "POST", `/api/bookings/${appt.id}/cancel`, { tok: B, params: { id: String(appt.id) } })).status, 404);
   const c = await call(cancel, "POST", `/api/bookings/${appt.id}/cancel`, { tok: A, params: { id: String(appt.id) } });
   assert.equal(c.status, 200);
   assert.equal(c.data.late, false);
   const reopened = (await call(slots, "GET", `/api/slots?service=signature&date=${D}`)).data.slots;
   assert.ok(reopened.includes(at(600)));
+});
+
+test("codes: wrong guesses are limited, codes expire after use, and sign-out ends the session", async () => {
+  const email = "cara@example.com";
+  sqlite.prepare("DELETE FROM login_codes").run();
+  await call(authStart, "POST", "/api/auth/start", { body: { email } });
+  const code = /(\d{6})/.exec(sentEmails.at(-1).subject)[1];
+  assert.equal(sentEmails.at(-1).to[0], email);
+  assert.match(sentEmails.at(-1).html, new RegExp(code));
+  // asking again within 30 seconds is refused
+  assert.equal((await call(authStart, "POST", "/api/auth/start", { body: { email } })).status, 429);
+  const wrong = String((+code + 1) % 1000000).padStart(6, "0");
+  for (let i = 0; i < 5; i++) assert.equal((await call(authVerify, "POST", "/api/auth/verify", { body: { email, code: wrong } })).status, 401);
+  // after 5 wrong tries even the right code is refused
+  assert.equal((await call(authVerify, "POST", "/api/auth/verify", { body: { email, code } })).status, 401);
+  // a fresh code works once
+  sqlite.prepare("UPDATE login_codes SET created_at = '2000-01-01T00:00:00.000Z'").run();
+  await call(authStart, "POST", "/api/auth/start", { body: { email } });
+  const code2 = /(\d{6})/.exec(sentEmails.at(-1).subject)[1];
+  const ok = await call(authVerify, "POST", "/api/auth/verify", { body: { email, code: code2 } });
+  assert.equal(ok.status, 200);
+  assert.match(ok.cookie, /HttpOnly; Secure; SameSite=Lax/);
+  assert.equal((await call(authVerify, "POST", "/api/auth/verify", { body: { email, code: code2 } })).status, 401);
+  const C = ok.cookie.split(";")[0];
+  assert.equal((await call(me, "GET", "/api/me", { tok: C })).status, 200);
+  const out = await call(authOut, "POST", "/api/auth/signout", { tok: C });
+  assert.match(out.cookie, /Max-Age=0/);
+  assert.equal((await call(me, "GET", "/api/me", { tok: C })).status, 401);
+  // codes are stored hashed, never in plain text
+  assert.ok(!sqlite.prepare("SELECT code_hash FROM login_codes").all().some(r => r.code_hash.includes(code2)));
+});
+
+test("bad email addresses are refused", async () => {
+  assert.equal((await call(authStart, "POST", "/api/auth/start", { body: { email: "not-an-email" } })).status, 400);
 });
