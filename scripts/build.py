@@ -147,19 +147,17 @@ def faqs():
 </section>"""
 
 
-SQ = "https://images.squarespace-cdn.com/content/v1/67e1bbd30331b013276da1c1/"
-# Temporary: these Instagram thumbnails currently live on the Squarespace site.
 IG_TILES = [
-    (SQ + "1795909696661-SU2OU5B0T655FQQKNR10/image-asset.jpeg", INSTAGRAM, "", True),
-    (SQ + "1795909697736-3VNQ5O8RGXCU276ONEGA/image-asset.jpeg", INSTAGRAM, "", True),
-    (SQ + "1795909698963-6DLNIAS4FJWT1PD5L5WC/image-asset.jpeg", "https://www.instagram.com/p/DeR17hnjteR/", "Your tan has officially checked in at @hotelswexan.", False),
-    (SQ + "1795909700169-AFFM432WFUHUW64U4AQP/image-asset.jpeg", "https://www.instagram.com/p/DdHoD0oFKzC/", "A little color goes a long way", False),
+    ("/img/instagram-1.jpg", INSTAGRAM, "", True),
+    ("/img/instagram-2.jpg", INSTAGRAM, "", True),
+    ("/img/instagram-3.jpg", "https://www.instagram.com/p/DeR17hnjteR/", "Your tan has officially checked in at @hotelswexan.", False),
+    ("/img/instagram-4.jpg", "https://www.instagram.com/p/DdHoD0oFKzC/", "A little color goes a long way", False),
 ]
 
 
 def follow():
     tiles = "".join(
-        f'<a class="tile{" video" if vid else ""}" href="{href}"><img src="{src}?format=500w" alt="{escape(alt)}" loading="lazy"></a>'
+        f'<a class="tile{" video" if vid else ""}" href="{href}"><img src="{src}" alt="{escape(alt)}" loading="lazy"></a>'
         for src, href, alt, vid in IG_TILES)
     return f"""<section class="follow"><div class="wrap"><div class="tiles">{tiles}</div></div></section>"""
 
