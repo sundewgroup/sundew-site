@@ -118,12 +118,12 @@ async function renderCard(el, done) {
     if (!config.stripeKey) throw new Error("Card saving isn't connected yet.");
     const [{ clientSecret }] = await Promise.all([api("/api/card", { method: "POST" }), loadStripe()]);
     const stripe = window.Stripe(config.stripeKey);
-    const elements = stripe.elements({ clientSecret, appearance: { theme: "flat", variables: { fontFamily: "Georgia, serif", borderRadius: "0px", colorPrimary: "#000" } } });
-    const pe = elements.create("payment", { layout: "tabs" });
-    $(".card-element", el).innerHTML = ""; pe.mount($(".card-element", el)); btn.disabled = false;
+    // Card-only field (number, expiry, CVC, ZIP): no other payment methods are ever shown.
+    const card = stripe.elements().create("card", { style: { base: { fontFamily: "Georgia, serif", fontSize: "16px", color: "#000", "::placeholder": { color: "#888" } } } });
+    $(".card-element", el).innerHTML = ""; card.mount($(".card-element", el)); btn.disabled = false;
     f.addEventListener("submit", async e => {
       e.preventDefault(); btn.disabled = true; st.textContent = "Saving your card…";
-      const { error, setupIntent } = await stripe.confirmSetup({ elements, redirect: "if_required" });
+      const { error, setupIntent } = await stripe.confirmCardSetup(clientSecret, { payment_method: { card } });
       if (error) { st.textContent = error.message; btn.disabled = false; return; }
       try { await api("/api/card/confirm", { method: "POST", body: { setupIntent: setupIntent.id } }); done(); }
       catch (err) { st.textContent = err.message; btn.disabled = false; }

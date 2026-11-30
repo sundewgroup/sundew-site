@@ -108,8 +108,8 @@ test("a new client must add details and a card before booking", async () => {
   assert.deepEqual(conf.data.card, { brand: "visa", last4: "4242" });
   const si0 = stripeCalls.find(c => c[1] === "/setup_intents");
   assert.ok(si0[2].includes("usage=off_session"));
-  assert.ok(decodeURIComponent(si0[2]).includes("payment_method_types[0]=card"));
-  assert.ok(!si0[2].includes("automatic_payment_methods"));
+  assert.ok(decodeURIComponent(si0[2]).includes("automatic_payment_methods[allow_redirects]=never"));
+  assert.ok(!si0[2].includes("payment_method_types"));
 });
 
 test("booking a home visit blocks travel time for everyone", async () => {
