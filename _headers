@@ -1,2 +1,5 @@
-/*
+# Keep the Cloudflare test addresses out of search results; www.sundewgroup.com is the real site.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+https://:version.:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow

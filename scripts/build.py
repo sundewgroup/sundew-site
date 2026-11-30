@@ -9,6 +9,8 @@ ACUITY = "https://app.acuityscheduling.com/schedule.php?owner=35236553"
 ACUITY_SIGNATURE = ACUITY + "&appointmentType=76110284"
 INSTAGRAM = "https://www.instagram.com/sundewdallas/"
 HERO = "/img/hero.jpg"
+SITE = "https://www.sundewgroup.com"
+PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "sundew-private.html", "partners.html", "terms.html", "waiver-of-liability.html"]
 
 NAV = [("/spray-tans", "Spray Tans"), ("/bridal-events", "Bridal & Events"),
        ("/sundew-private", "Sundew Private"), ("/partners", "Partners")]
@@ -18,7 +20,9 @@ IG_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
            '<circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>')
 
 
-def page(path, title, description, body, current=None, robots="noindex, nofollow"):
+def page(path, title, description, body, current=None, robots=None):
+    robots = robots or ("index, follow" if path in PUBLIC else "noindex, nofollow")
+    url = SITE + ("/" if path == "index.html" else "/" + path[:-5])
     nav = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{escape(label)}</a>'
         for href, label in NAV)
@@ -30,6 +34,7 @@ def page(path, title, description, body, current=None, robots="noindex, nofollow
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(description)}">
 <meta name="robots" content="{robots}">
+<link rel="canonical" href="{url}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital@0;1&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -331,3 +336,10 @@ page("account.html", "My account — SUNDEW", "Your Sundew appointments, custom 
 <h1>My account</h1>
 <div id="account-body"><p class="hint">Loading…</p></div>
 </div></div></section>""" + APP_JS)
+
+with open("sitemap.xml", "w") as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    for p in PUBLIC:
+        f.write(f"  <url><loc>{SITE}{'/' if p == 'index.html' else '/' + p[:-5]}</loc></url>\n")
+    f.write("</urlset>\n")
+print("wrote sitemap.xml")

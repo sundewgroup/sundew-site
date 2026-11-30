@@ -1,2 +1,8 @@
 User-agent: *
-Disallow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /book
+Disallow: /e/
+Disallow: /api/
+
+Sitemap: https://www.sundewgroup.com/sitemap.xml
