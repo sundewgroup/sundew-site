@@ -106,7 +106,10 @@ test("a new client must add details and a card before booking", async () => {
   assert.equal(si.data.clientSecret, "seti_1_secret");
   const conf = await call(cardConfirm, "POST", "/api/card/confirm", { tok: A, body: { setupIntent: "seti_1" } });
   assert.deepEqual(conf.data.card, { brand: "visa", last4: "4242" });
-  assert.ok(stripeCalls.some(c => c[1] === "/setup_intents" && c[2].includes("usage=off_session")));
+  const si0 = stripeCalls.find(c => c[1] === "/setup_intents");
+  assert.ok(si0[2].includes("usage=off_session"));
+  assert.ok(decodeURIComponent(si0[2]).includes("payment_method_types[0]=card"));
+  assert.ok(!si0[2].includes("automatic_payment_methods"));
 });
 
 test("booking a home visit blocks travel time for everyone", async () => {
