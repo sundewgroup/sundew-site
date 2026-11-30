@@ -1,0 +1,16 @@
+# Cloudflare Pages settings for the Sundew site.
+name = "sundew-site"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sundew-db"
+database_id = "eec33fc4-4cd3-4427-9435-ed7de2b14db4"
+
+# Public settings (not secret). Secret keys are added in the Cloudflare dashboard, never here.
+[vars]
+ADMIN_EMAILS = "amandamfobrien@gmail.com,manderz0703@yahoo.com,business@sundewgroup.com"
+STRIPE_PUBLISHABLE_KEY = "pk_test_51UhOyFRsCBlEFOb99ZMxjshY13sksYYHGdYlPGgYidYaFCOzvWyy7AeYYxQ8ovUWtIoShRdlhhJwVHoqH28232NV00cuaeRPUU"
+EMAIL_FROM = "Sundew <bookings@sundewgroup.com>"
+EMAIL_REPLY_TO = "business@sundewgroup.com"
