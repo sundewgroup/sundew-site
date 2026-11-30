@@ -213,3 +213,32 @@ test("emails: confirmation, thank-you with shade, and one reminder the day befor
   assert.equal(sent.length, n + 1);
   assert.ok(sqlite.prepare("SELECT reminder_sent_at FROM bookings WHERE id = ?").get(id).reminder_sent_at);
 });
+
+import * as contact from "../functions/api/contact.js";
+
+test("contact form: saves, emails business@ with reply-to, ignores spam, rate-limits", async () => {
+  const post = (fields, ip = "1.2.3.4") => {
+    const fd = new FormData(); for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+    return contact.onRequestPost({ request: new Request("https://x.test/api/contact", { method: "POST", body: fd, headers: { "CF-Connecting-IP": ip } }), env });
+  };
+  const good = { first: "Kim", last: "Lee", email: "kim@example.com", topic: "Bridal", message: "Wedding June 6, party of 6", date: "2027-06-06" };
+  const n = sent.length;
+  let r = await post(good);
+  assert.equal(r.status, 200);
+  const m = sent.at(-1);
+  assert.equal(sent.length, n + 1);
+  assert.equal(m.to[0], "business@sundewgroup.com");
+  assert.equal(m.reply_to, "kim@example.com");
+  assert.match(m.subject, /Bridal from Kim Lee/);
+  assert.equal(sqlite.prepare("SELECT emailed FROM messages ORDER BY id DESC").get().emailed, 1);
+  // missing fields
+  assert.equal((await post({ first: "Kim", email: "bad", topic: "x", message: "hi" })).status, 400);
+  // spam trap: accepted silently, nothing sent
+  r = await post({ ...good, company: "spam inc" });
+  assert.equal(r.status, 200);
+  assert.equal(sent.length, n + 1);
+  // rate limit: 5 per hour per connection
+  for (let i = 0; i < 4; i++) await post(good, "9.9.9.9");
+  assert.equal((await post(good, "9.9.9.9")).status, 200);
+  assert.equal((await post(good, "9.9.9.9")).status, 429);
+});

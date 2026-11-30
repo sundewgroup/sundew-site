@@ -43,8 +43,13 @@
     if (cfg.formEndpoint) {
       say("Sending…");
       fetch(cfg.formEndpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
-        .then(function (r) { if (!r.ok) throw new Error(); form.reset(); say("Thank you. We'll reply within 24 hours."); })
-        .catch(function () { say("That didn't send. Please email " + cfg.email + "."); });
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok) throw new Error(j.error || "");
+            form.reset(); say("Thank you. We'll reply within 24 hours.");
+          });
+        })
+        .catch(function (err) { say((err && err.message) || ("That didn't send. Please email " + cfg.email + ".")); });
       return;
     }
 

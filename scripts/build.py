@@ -58,8 +58,8 @@ def page(path, title, description, body, current=None, robots=None):
   <p>&copy; Sundew <span id="year">2026</span> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/waiver-of-liability">Waiver of Liability</a> &middot; <a href="/account">My account</a></p>
   <a class="ig" href="{INSTAGRAM}" aria-label="Sundew on Instagram">{IG_ICON}</a>
 </footer>
-<script src="/js/config.js?v=6"></script>
-<script src="/js/site.js?v=6"></script>
+<script src="/js/config.js?v=7"></script>
+<script src="/js/site.js?v=7"></script>
 </body>
 </html>
 """
