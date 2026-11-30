@@ -82,7 +82,7 @@ let ADMIN, CLIENT, bookingId;
 test("only admin emails can use the admin API", async () => {
   CLIENT = await readyClient("dee@example.com", "Dee Client");
   ADMIN = await signIn("Boss@Sundew.test");
-  assert.equal((await call(settings, "GET", "/api/admin/settings")).status, 403);
+  assert.equal((await call(settings, "GET", "/api/admin/settings")).status, 401);
   assert.equal((await call(settings, "GET", "/api/admin/settings", { tok: CLIENT })).status, 403);
   assert.equal((await call(adminBookings, "GET", "/api/admin/bookings", { tok: CLIENT })).status, 403);
   assert.equal((await call(settings, "GET", "/api/admin/settings", { tok: ADMIN })).status, 200);
