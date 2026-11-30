@@ -7,12 +7,20 @@ export async function onRequestPost({ request, env }) {
   if (error) return error;
   try {
     const s = stripe(env);
-    let customer = client.stripe_customer;
-    if (!customer) {
-      customer = (await s.createCustomer(client.email, client.name || undefined, client.uid)).id;
-      await env.DB.prepare("UPDATE clients SET stripe_customer = ? WHERE id = ?").bind(customer, client.id).run();
+    const newCustomer = async () => {
+      const id = (await s.createCustomer(client.email, client.name || undefined, client.uid)).id;
+      await env.DB.prepare("UPDATE clients SET stripe_customer = ? WHERE id = ?").bind(id, client.id).run();
+      return id;
+    };
+    let customer = client.stripe_customer || await newCustomer();
+    let si;
+    try { si = await s.createSetupIntent(customer); }
+    catch (e) {
+      // The saved customer belongs to a different Stripe account (e.g. after switching keys): start fresh.
+      if (!/no such customer/i.test(e.message)) throw e;
+      await env.DB.prepare("UPDATE clients SET payment_method = NULL, card_brand = NULL, card_last4 = NULL WHERE id = ?").bind(client.id).run();
+      si = await s.createSetupIntent(await newCustomer());
     }
-    const si = await s.createSetupIntent(customer);
     return json({ clientSecret: si.client_secret });
   } catch (e) {
     return fail(e.message, 502);
