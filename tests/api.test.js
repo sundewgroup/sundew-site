@@ -74,7 +74,7 @@ async function signIn(email) {
 }
 
 // A Thursday far enough ahead to be bookable.
-const D = (() => { const d = new Date(Date.now() + 10 * 864e5); while (d.getUTCDay() !== 4) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
+const D = (() => { const d = new Date(Date.now() + 10 * 864e5); while (d.getUTCDay() !== 3) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
 const at = min => localToUtc(D, min).toISOString();
 
 test("public config and services", async () => {
@@ -238,4 +238,13 @@ test("resident series link: lists open evenings; a neighbor pair takes two spots
   assert.equal(clash.status, 409);
   const after = await call(eventApi, "GET", "/api/events/cortland-residents", { params: { slug: "cortland-residents" } });
   assert.deepEqual(after.data.events[0].slots.map(s => s.open), [false, false, true]);
+});
+
+test("Thursday evenings are kept for residents: public visits end by 5 PM", async () => {
+  const T = (() => { const d = new Date(Date.now() + 10 * 864e5); while (d.getUTCDay() !== 4) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
+  const list = (await call(slots, "GET", `/api/slots?service=signature&date=${T}`)).data.slots;
+  assert.ok(list.length > 0);
+  assert.ok(list.every(iso => new Date(iso) <= localToUtc(T, 16 * 60)));   // 60-minute visit starting 4 PM at the latest
+  const tpl = sqlite.prepare("SELECT slot_min, price_cents FROM events WHERE slug = 'cortland-template'").get();
+  assert.deepEqual({ ...tpl }, { slot_min: 25, price_cents: 8500 });
 });

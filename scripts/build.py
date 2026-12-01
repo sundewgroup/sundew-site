@@ -14,8 +14,8 @@ SITE = "https://www.sundewgroup.com"
 V = "v=24"  # bump to bust caches when css/js change
 PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "partners.html", "gift.html", "terms.html", "waiver-of-liability.html"]
 
-NAV = [("/spray-tans", "The Tan"), ("/bridal-events", "Brides &amp; groups"),
-       ("/partners", "Partners"), ("/gift", "Gift cards")]
+NAV = [("/spray-tans", "The Tan"), ("/bridal-events", "Brides &amp; Groups"),
+       ("/partners", "Partners"), ("/gift", "Gift Cards")]
 
 IG_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
            '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/>'
@@ -47,7 +47,7 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
     url = SITE + ("/" if path == "index.html" else "/" + path[:-5])
     nav = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV)
-    bar = f"""<div class="cta-bar"><a class="btn btn-ink" href="/book">Book a tan</a><a class="btn btn-line" href="{SMS}">Text us</a></div>""" if cta_bar else ""
+    bar = f"""<div class="cta-bar"><a class="btn btn-ink" href="/book">Book a Tan</a><a class="btn btn-line" href="{SMS}">Text Us</a></div>""" if cta_bar else ""
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,7 +84,7 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
 <header class="site-header">
   <div class="bar">
     <a class="logo" href="/" aria-label="Sundew home">sundew</a>
-    <nav class="nav" id="nav" aria-label="Main">{nav}<a class="nav-book" href="/book">Book a tan</a></nav>
+    <nav class="nav" id="nav" aria-label="Main">{nav}<a class="nav-book" href="/book">Book a Tan</a></nav>
     <a class="btn btn-ink btn-sm book" href="/book">Book</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
   </div>
@@ -96,7 +96,7 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
   <div class="wrap">
     <p class="foot-mark">sundew</p>
     <div class="foot-cols">
-      <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The Tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/partners">Partners</a><a href="/gift">Gift cards</a></div>
+      <div><h2>Visit</h2><a href="/book">Book a Tan</a><a href="/spray-tans">The Tan</a><a href="/bridal-events">Brides &amp; Groups</a><a href="/partners">Partners</a><a href="/gift">Gift Cards</a></div>
       <div><h2>Say hi</h2><a href="{SMS}">Text {PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="{INSTAGRAM}">Follow us on Instagram @sundewdallas</a></div>
       <div><h2>Fine print</h2><a href="/account">My account</a><a href="/terms">Terms</a><a href="/waiver-of-liability">Waiver</a></div>
     </div>
