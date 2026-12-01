@@ -448,7 +448,7 @@ page("waiver-of-liability.html", "Waiver of Liability — Sundew", "Sundew's wai
 page("404.html", "Page not found — Sundew", DESC, legal("This page <em>went tanning.</em>",
      '<p>It isn&rsquo;t here. <a href="/">Head home</a> or <a href="/book">book a tan</a> instead.</p>'))
 
-APP_JS = '<script type="module" src="/js/app.js?v=4"></script>'
+APP_JS = f'<script type="module" src="/js/app.js?{V}"></script>'
 
 page("book.html", "Book — Sundew", "Book a private airbrush spray tan with Sundew.", """<section class="app-page"><div class="wrap"><div class="col" data-app="book">
 <p class="eyebrow">Book a tan</p>
