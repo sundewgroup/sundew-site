@@ -14,7 +14,7 @@ SITE = "https://www.sundewgroup.com"
 V = "v=22"  # bump to bust caches when css/js change
 PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "partners.html", "gift.html", "terms.html", "waiver-of-liability.html"]
 
-NAV = [("/spray-tans", "The tan"), ("/bridal-events", "Brides &amp; groups"),
+NAV = [("/spray-tans", "The Tan"), ("/bridal-events", "Brides &amp; groups"),
        ("/partners", "Partners"), ("/gift", "Gift cards")]
 
 IG_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
@@ -87,7 +87,7 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
   <div class="wrap">
     <p class="foot-mark">sundew</p>
     <div class="foot-cols">
-      <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/partners">Partners</a><a href="/gift">Gift cards</a></div>
+      <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The Tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/partners">Partners</a><a href="/gift">Gift cards</a></div>
       <div><h2>Say hi</h2><a href="{SMS}">Text {PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="{INSTAGRAM}">Follow us on Instagram @sundewdallas</a></div>
       <div><h2>Fine print</h2><a href="/account">My account</a><a href="/terms">Terms</a><a href="/waiver-of-liability">Waiver</a></div>
     </div>
