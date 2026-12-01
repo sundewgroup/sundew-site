@@ -136,13 +136,17 @@ async function events(el) {
         <div class="what">
           <strong>${esc(e.title)}</strong> &middot; ${KINDS[e.kind] || esc(e.kind)}${e.active ? "" : " &middot; off"}
           <br>${fmtTime(e.starts_at)} to ${fmtTime(e.ends_at)} &middot; ${e.slot_min}-min spots &middot; ${money(e.price_cents)} &middot; ${e.booked} booked
-          <br><a href="/e/${esc(e.slug)}" target="_blank">${esc(location.origin)}/e/${esc(e.slug)}</a>
-          <div class="actions"><button class="link-btn" data-copy="${esc(e.slug)}">Copy link</button> <button class="link-btn" data-edit="${e.id}">Edit</button>${e.booked ? "" : ` <button class="link-btn" data-del="${e.id}">Delete</button>`}</div>
+          <br><a href="/e/${esc(e.slug)}" target="_blank">${esc(location.origin)}/e/${esc(e.slug)}</a>${e.series ? `<br>Shared link (QR): <a href="/e/${esc(e.series)}" target="_blank">${esc(location.origin)}/e/${esc(e.series)}</a>` : ""}
+          <div class="actions"><button class="link-btn" data-copy="${esc(e.slug)}">Copy link</button> <button class="link-btn" data-edit="${e.id}">Edit</button> <button class="link-btn" data-dup="${e.id}">Add another date</button>${e.booked ? "" : ` <button class="link-btn" data-del="${e.id}">Delete</button>`}</div>
         </div>
       </div>`).join("") : `<p>No private pages yet.</p>`}`;
   const formBox = $("#event-form", el);
   $("[data-new]", el).addEventListener("click", () => eventForm(formBox, null, () => events(el)));
   $$("[data-edit]", el).forEach(b => b.addEventListener("click", () => eventForm(formBox, list.find(e => String(e.id) === b.dataset.edit), () => events(el))));
+  $$("[data-dup]", el).forEach(b => b.addEventListener("click", () => {
+    const src = list.find(e => String(e.id) === b.dataset.dup);
+    eventForm(formBox, null, () => events(el), { ...src, slug: "", date: "", active: true });
+  }));
   $$("[data-copy]", el).forEach(b => b.addEventListener("click", async () => {
     const url = `${location.origin}/e/${b.dataset.copy}`;
     try { await navigator.clipboard.writeText(url); b.textContent = "Copied"; } catch { prompt("Copy this link:", url); }
@@ -159,11 +163,11 @@ const PRESETS = {
   event: { slot_min: 30, gap_min: 0, capacity_per_slot: 1, price: 150, needs_unit: false },
 };
 
-function eventForm(box, e, done) {
-  const v = e || { kind: "sorority", ...PRESETS.sorority, start: "10:00", end: "16:00", pad_before_min: 30, pad_after_min: 30, active: true };
+function eventForm(box, e, done, copy) {
+  const v = e || copy || { kind: "sorority", ...PRESETS.sorority, start: "10:00", end: "16:00", pad_before_min: 30, pad_after_min: 30, active: true };
   box.innerHTML = `
     <form class="form panel" novalidate>
-      <h2 class="step-title">${e ? "Edit page" : "New private page"}</h2>
+      <h2 class="step-title">${e ? "Edit page" : copy ? "Add another date" : "New private page"}</h2>
       <label>Type<select name="kind">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${v.kind === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <label>Name (shown on the page)<input name="title" value="${esc(v.title || "")}" placeholder="Kappa Kappa Gamma at SMU" required></label>
       <label>Link name <small>(sundewgroup.com/e/…; leave blank to use the name)</small><input name="slug" value="${esc(v.slug || "")}" placeholder="kappa-dec-4"></label>
@@ -172,6 +176,7 @@ function eventForm(box, e, done) {
       <div class="row"><label>Minutes per spot<input name="slot_min" type="number" min="5" value="${v.slot_min}"></label><label>Minutes between spots<input name="gap_min" type="number" min="0" value="${v.gap_min}"></label></div>
       <div class="row"><label>People per spot<input name="capacity_per_slot" type="number" min="1" value="${v.capacity_per_slot}"></label><label>Price per tan ($)<input name="price" inputmode="decimal" value="${v.price}"></label></div>
       <div class="row"><label>Travel before (min)<input name="pad_before_min" type="number" min="0" value="${v.pad_before_min}"></label><label>Travel after (min)<input name="pad_after_min" type="number" min="0" value="${v.pad_after_min}"></label></div>
+      <div class="row"><label>Price for two neighbors ($) <small>(optional, booked back to back)</small><input name="pair_price" inputmode="decimal" value="${esc(String(v.pair_price ?? ""))}" placeholder="170"></label><label>Shared link <small>(optional: dates with the same name share one link, e.g. for a QR code)</small><input name="series" value="${esc(v.series || "")}" placeholder="cortland-residents"></label></div>
       <label>Note on the page <small>(optional)</small><textarea name="description" rows="3">${esc(v.description || "")}</textarea></label>
       <label class="check"><input type="checkbox" name="needs_unit" ${v.needs_unit ? "checked" : ""}> Ask for an apartment number</label>
       <label class="check"><input type="checkbox" name="active" ${v.active ? "checked" : ""}> Page is on (people can book)</label>
@@ -179,7 +184,7 @@ function eventForm(box, e, done) {
       <p class="status" role="status"></p>
     </form>`;
   const f = $("form", box), st = $(".status", box);
-  if (!e) f.kind.addEventListener("change", () => {
+  if (!e && !copy) f.kind.addEventListener("change", () => {
     const p = PRESETS[f.kind.value];
     for (const [k, val] of Object.entries(p)) { if (f[k].type === "checkbox") f[k].checked = val; else f[k].value = val; }
   });

@@ -54,14 +54,22 @@ export async function onRequestPost(ctx) {
     if (!e) return fail("This booking page isn't available.", 404);
     const unit = String(b.unit || "").trim().slice(0, 40);
     if (e.needs_unit && !unit) return fail("Please add your apartment number.");
-    const slot = (await openEventSlots(db, e)).find(s => s.start.getTime() === start.getTime() && s.open);
-    if (!slot) return fail("Sorry, that time was just taken. Please choose another.", 409);
-    const r = await db.prepare(`INSERT INTO bookings (client_id, event_id, starts_at, ends_at, block_start, block_end, address, notes, price_cents)
-      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (
-        SELECT COUNT(*) FROM bookings WHERE event_id = ? AND starts_at = ? AND status != 'cancelled') < ?`)
-      .bind(client.id, e.id, slot.start.toISOString(), slot.end.toISOString(), slot.start.toISOString(), slot.end.toISOString(),
-        [e.location, unit && "Unit " + unit].filter(Boolean).join(", "), notes, e.price_cents,
-        e.id, slot.start.toISOString(), e.capacity_per_slot).run();
+    const pair = !!b.pair;
+    if (pair && e.pair_price_cents == null) return fail("Neighbor pairs aren't offered on this page.");
+    const slot = (await openEventSlots(db, e)).find(s => s.start.getTime() === start.getTime() && (pair ? s.pairOpen : s.open));
+    if (!slot) return fail(pair ? "Sorry, there aren't two spots in a row at that time. Please choose another." : "Sorry, that time was just taken. Please choose another.", 409);
+    const ends = pair ? addMinutes(slot.start, 2 * e.slot_min + (e.gap_min || 0)) : slot.end;
+    const s0 = slot.start.toISOString(), s1 = ends.toISOString();
+    const where = pair
+      ? `NOT EXISTS (SELECT 1 FROM bookings WHERE event_id = ? AND status != 'cancelled' AND starts_at < ? AND ends_at > ?)`
+      : `(SELECT COUNT(*) FROM bookings WHERE event_id = ? AND status != 'cancelled' AND starts_at <= ? AND ends_at > ?) < ?`;
+    const args = pair ? [e.id, s1, s0] : [e.id, s0, s0, e.capacity_per_slot];
+    const fullNotes = [pair && "Booked with a neighbor (two tans).", notes].filter(Boolean).join(" ");
+    const r = await db.prepare(`INSERT INTO bookings (client_id, event_id, starts_at, ends_at, block_start, block_end, address, notes, price_cents, guests)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${where}`)
+      .bind(client.id, e.id, s0, s1, s0, s1,
+        [e.location, unit && "Unit " + unit].filter(Boolean).join(", "), fullNotes, pair ? e.pair_price_cents : e.price_cents, pair ? 2 : 1,
+        ...args).run();
     if (!r.meta.changes) return fail("Sorry, that time was just taken. Please choose another.", 409);
     await later(ctx, notify(env, r.meta.last_row_id, "confirmation", siteOf(request, env)));
     return json({ ok: true, id: r.meta.last_row_id });

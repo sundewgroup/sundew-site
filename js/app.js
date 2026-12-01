@@ -281,25 +281,48 @@ async function accountPage(root) {
 async function eventPage(root) {
   const slug = decodeURIComponent(location.pathname.replace(/^\/e\//, "").replace(/\/$/, ""));
   const head = $("#event-head", root), times = $("#step-time", root), finish = $("#step-finish", root);
-  const r = await fetch("/api/events/" + encodeURIComponent(slug));
-  const data = await r.json().catch(() => ({}));
+  const load = async () => { const r = await fetch("/api/events/" + encodeURIComponent(slug)); return { r, data: await r.json().catch(() => ({})) }; };
+  let { r, data } = await load();
   if (!r.ok) { head.innerHTML = `<h1>Booking page not found</h1><p class="lead">${esc(data.error || "This link isn't active.")} Please check the link you were sent, or <a href="/book">book a home visit</a>.</p>`; return; }
-  const ev = data.event;
-  document.title = ev.title + " — SUNDEW";
-  head.innerHTML = `<h1>${esc(ev.title)}</h1>
-    <p class="lead">${fmtDay(ev.starts_at)}, ${fmtTime(ev.starts_at)} to ${fmtTime(ev.ends_at)}${ev.location ? `<br>${esc(ev.location)}` : ""}<br>${money(ev.price_cents)} per tan &middot; ${ev.slot_min}-minute spots</p>
-    ${ev.description ? `<p>${esc(ev.description)}</p>` : ""}
-    <p class="hint">Pick a time, then create your Sundew account and save a card. Nothing is charged until after your tan.</p>`;
-  let start = null;
+  const series = data.series || null;
+  let evs = series ? data.events : [{ ...data.event, slots: data.slots }];
+  let ev = series ? null : evs[0], start = null, pair = false;
+  const base = series || ev;
+  document.title = base.title + " — Sundew";
+  const pairLine = base.pair_price_cents != null ? ` &middot; ${money(base.pair_price_cents / 2)} each with a neighbor` : "";
+  head.innerHTML = series
+    ? `<p class="kicker">Residents only</p><h1>${esc(base.title)}</h1>
+       <p class="lead">${base.location ? esc(base.location) + "<br>" : ""}${money(base.price_cents)} a tan${pairLine}</p>
+       ${base.description ? `<p>${esc(base.description)}</p>` : ""}
+       <p class="hint">Pick an evening and a time, then create your Sundew account and save a card. Nothing is charged until after your tan.</p>`
+    : `<h1>${esc(ev.title)}</h1>
+       <p class="lead">${fmtDay(ev.starts_at)}, ${fmtTime(ev.starts_at)} to ${fmtTime(ev.ends_at)}${ev.location ? `<br>${esc(ev.location)}` : ""}<br>${money(ev.price_cents)} per tan${pairLine} &middot; ${ev.slot_min}-minute spots</p>
+       ${ev.description ? `<p>${esc(ev.description)}</p>` : ""}
+       <p class="hint">Pick a time, then create your Sundew account and save a card. Nothing is charged until after your tan.</p>`;
+  const price = () => pair ? ev.pair_price_cents : ev.price_cents;
   const draw = async (fresh) => {
-    const slots = fresh ? (await (await fetch("/api/events/" + encodeURIComponent(slug))).json()).slots : data.slots;
-    const open = slots.filter(s => s.open);
-    times.innerHTML = `<h2 class="step-title">Choose a time</h2>` + (open.length
-      ? `<div class="times">${slots.map(s => `<button class="time" type="button" data-start="${s.start}" ${s.open ? "" : "disabled"}>${fmtTime(s.start)}</button>`).join("")}</div>`
-      : `<p class="hint">Every spot is taken. Message us on Instagram to join the waitlist.</p>`);
-    times.querySelectorAll(".time:not([disabled])").forEach(b => b.addEventListener("click", () => {
-      times.querySelectorAll(".time").forEach(x => x.classList.toggle("on", x === b));
-      start = b.dataset.start; confirmStep();
+    if (fresh) { ({ r, data } = await load()); evs = series ? data.events : [{ ...data.event, slots: data.slots }]; if (ev) ev = evs.find(x => x.slug === ev.slug) || null; }
+    if (series && !evs.length) {
+      times.innerHTML = `<h2 class="step-title">No evenings open right now</h2><p>New resident evenings are announced on Instagram first. Follow <a href="https://instagram.com/sundewdallas" target="_blank" rel="noopener">@sundewdallas</a> and check back here.</p>`;
+      return;
+    }
+    const days = series ? `<h2 class="step-title">Choose an evening</h2><div class="choices">${evs.map(x => `<button class="choice${ev && ev.slug === x.slug ? " on" : ""}" type="button" data-ev="${esc(x.slug)}"><span class="choice-name">${fmtDay(x.starts_at)}</span><span class="choice-meta">${fmtTime(x.starts_at)} to ${fmtTime(x.ends_at)}</span></button>`).join("")}</div>` : "";
+    let body = "";
+    if (ev) {
+      const pairOk = ev.pair_price_cents != null;
+      const usable = ev.slots.filter(s => pair ? s.pairOpen : s.open);
+      body = `<h2 class="step-title">Choose a time</h2>
+        ${pairOk ? `<label class="check"><input type="checkbox" data-pair ${pair ? "checked" : ""}> Booking with a neighbor? Two tans back to back, ${money(ev.pair_price_cents / 2)} each.</label>` : ""}
+        ${usable.length ? `<div class="times">${ev.slots.map(s => { const ok = pair ? s.pairOpen : s.open; return `<button class="time${start === s.start && ok ? " on" : ""}" type="button" data-start="${s.start}" ${ok ? "" : "disabled"}>${fmtTime(s.start)}</button>`; }).join("")}</div>`
+          : `<p class="hint">${pair ? "No two spots in a row are left this evening. Try booking one tan each, or another evening." : "Every spot is taken. Message us on Instagram to join the waitlist."}</p>`}`;
+    }
+    times.innerHTML = days + body;
+    times.querySelectorAll("[data-ev]").forEach(bt => bt.addEventListener("click", () => { ev = evs.find(x => x.slug === bt.dataset.ev); start = null; finish.innerHTML = ""; draw(false); }));
+    const pc = times.querySelector("[data-pair]");
+    if (pc) pc.addEventListener("change", () => { pair = pc.checked; start = null; finish.innerHTML = ""; draw(false); });
+    times.querySelectorAll(".time:not([disabled])").forEach(bt => bt.addEventListener("click", () => {
+      times.querySelectorAll(".time").forEach(x => x.classList.toggle("on", x === bt));
+      start = bt.dataset.start; confirmStep();
     }));
   };
   async function confirmStep() {
@@ -309,10 +332,10 @@ async function eventPage(root) {
     try { me = await ensureReady(holder); } catch (err) { holder.innerHTML = `<p class="status">${esc(err.message)}</p>`; return; }
     finish.innerHTML = `
       <h2 class="step-title">Confirm your spot</h2>
-      <p class="summary"><strong>${esc(ev.title)}</strong><br>${fmtWhen(start)}<br>${money(ev.price_cents)}, charged after your tan to your ${esc(me.card.brand)} ending ${esc(me.card.last4)}</p>
+      <p class="summary"><strong>${esc(ev.title)}</strong>${pair ? " &middot; you and a neighbor" : ""}<br>${fmtWhen(start)}<br>${money(price())}, charged after your tan to your ${esc(me.card.brand)} ending ${esc(me.card.last4)}</p>
       <form class="form" novalidate>
         ${ev.needs_unit ? `<label>Apartment number<input name="unit" required autocomplete="address-line2"></label>` : ""}
-        <label>Anything we should know? <small>(optional)</small><textarea name="notes" rows="3"></textarea></label>
+        <label>${pair ? "Your neighbor's name and apartment, and anything we should know" : "Anything we should know? <small>(optional)</small>"}<textarea name="notes" rows="3"></textarea></label>
         <button class="btn btn-dark" type="submit">Book my spot</button>
         <p class="status" role="status" aria-live="polite"></p>
       </form>`;
@@ -320,8 +343,8 @@ async function eventPage(root) {
     f.addEventListener("submit", async e => {
       e.preventDefault(); st.textContent = "Booking…";
       try {
-        await api("/api/bookings", { method: "POST", body: { event: slug, start, unit: f.unit?.value, notes: f.notes.value } });
-        finish.innerHTML = `<h2 class="step-title">You're booked.</h2><p class="summary">${esc(ev.title)}<br>${fmtWhen(start)}</p><p><a class="btn btn-dark" href="/account">See my appointments</a></p>`;
+        await api("/api/bookings", { method: "POST", body: { event: ev.slug, start, pair, unit: f.unit?.value, notes: f.notes.value } });
+        finish.innerHTML = `<h2 class="step-title">You're booked.</h2><p class="summary">${esc(ev.title)}${pair ? " &middot; you and a neighbor" : ""}<br>${fmtWhen(start)}</p><p><a class="btn btn-dark" href="/account">See my appointments</a></p>`;
         times.innerHTML = "";
       } catch (err) { st.textContent = err.message; if (err.status === 409) draw(true); }
     });

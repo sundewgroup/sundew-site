@@ -216,3 +216,26 @@ test("codes: wrong guesses are limited, codes expire after use, and sign-out end
 test("bad email addresses are refused", async () => {
   assert.equal((await call(authStart, "POST", "/api/auth/start", { body: { email: "not-an-email" } })).status, 400);
 });
+
+test("resident series link: lists open evenings; a neighbor pair takes two spots at the pair price", async () => {
+  const unknown = await call(eventApi, "GET", "/api/events/nobody", { params: { slug: "nobody" } });
+  assert.equal(unknown.status, 404);
+  const tpl = await call(eventApi, "GET", "/api/events/cortland-residents", { params: { slug: "cortland-residents" } });
+  assert.equal(tpl.status, 200);
+  assert.equal(tpl.data.events.length, 0);           // only the turned-off template so far
+  sqlite.prepare(`INSERT INTO events (slug, title, kind, location, starts_at, ends_at, slot_min, gap_min, capacity_per_slot, price_cents, pad_before_min, pad_after_min, needs_unit, series, pair_price_cents)
+    VALUES ('cortland-1', 'Cortland West Village resident evening', 'residence', 'Cortland West Village', ?, ?, 20, 0, 1, 9500, 30, 30, 1, 'cortland-residents', 17000)`).run(at(17 * 60), at(18 * 60));
+  const list = await call(eventApi, "GET", "/api/events/cortland-residents", { params: { slug: "cortland-residents" } });
+  assert.equal(list.data.events.length, 1);
+  assert.deepEqual(list.data.events[0].slots.map(s => s.pairOpen), [true, true, false]);
+  const p = await call(bookings, "POST", "/api/bookings", { tok: B, body: { event: "cortland-1", start: at(17 * 60), pair: true, unit: "214" } });
+  assert.equal(p.status, 200, JSON.stringify(p.data));
+  const row = sqlite.prepare("SELECT price_cents, guests, ends_at FROM bookings WHERE id = ?").get(p.data.id);
+  assert.equal(row.price_cents, 17000);
+  assert.equal(row.guests, 2);
+  assert.equal(row.ends_at, at(17 * 60 + 40));
+  const clash = await call(bookings, "POST", "/api/bookings", { tok: A, body: { event: "cortland-1", start: at(17 * 60 + 20), unit: "300" } });
+  assert.equal(clash.status, 409);
+  const after = await call(eventApi, "GET", "/api/events/cortland-residents", { params: { slug: "cortland-residents" } });
+  assert.deepEqual(after.data.events[0].slots.map(s => s.open), [false, false, true]);
+});

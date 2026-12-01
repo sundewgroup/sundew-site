@@ -11,8 +11,8 @@ export async function onRequestPut({ params, request, env }) {
   if (v.error) return fail(v.error);
   const clash = await env.DB.prepare("SELECT 1 FROM events WHERE slug = ? AND id != ?").bind(v.slug, cur.id).first();
   if (clash) return fail("That link name is already used. Choose another.", 409);
-  await env.DB.prepare(`UPDATE events SET slug=?, title=?, kind=?, location=?, description=?, starts_at=?, ends_at=?, slot_min=?, gap_min=?, capacity_per_slot=?, price_cents=?, pad_before_min=?, pad_after_min=?, needs_unit=?, active=? WHERE id=?`)
-    .bind(v.slug, v.title, v.kind, v.location, v.description, v.starts_at, v.ends_at, v.slot_min, v.gap_min, v.capacity_per_slot, v.price_cents, v.pad_before_min, v.pad_after_min, v.needs_unit, v.active, cur.id).run();
+  await env.DB.prepare(`UPDATE events SET slug=?, title=?, kind=?, location=?, description=?, starts_at=?, ends_at=?, slot_min=?, gap_min=?, capacity_per_slot=?, price_cents=?, pad_before_min=?, pad_after_min=?, needs_unit=?, active=?, series=?, pair_price_cents=? WHERE id=?`)
+    .bind(v.slug, v.title, v.kind, v.location, v.description, v.starts_at, v.ends_at, v.slot_min, v.gap_min, v.capacity_per_slot, v.price_cents, v.pad_before_min, v.pad_after_min, v.needs_unit, v.active, v.series, v.pair_price_cents, cur.id).run();
   return json({ ok: true, slug: v.slug });
 }
 
