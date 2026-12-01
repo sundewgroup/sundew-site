@@ -12,10 +12,10 @@ PHONE_TEL = "+19726779076"
 SMS = "sms:+19726779076"
 SITE = "https://www.sundewgroup.com"
 V = "v=20"  # bump to bust caches when css/js change
-PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "sundew-private.html", "partners.html", "terms.html", "waiver-of-liability.html"]
+PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "partners.html", "terms.html", "waiver-of-liability.html"]
 
 NAV = [("/spray-tans", "The tan"), ("/bridal-events", "Brides &amp; groups"),
-       ("/sundew-private", "Private"), ("/partners", "Partners")]
+       ("/partners", "Partners")]
 
 IG_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
            '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/>'
@@ -27,7 +27,7 @@ DESC = "Sundew is private airbrush tanning in Dallas. Custom spray tans mixed fo
 LD = {
     "@context": "https://schema.org", "@type": "HealthAndBeautyBusiness", "name": "Sundew",
     "description": DESC, "url": SITE + "/", "telephone": "+1-972-677-9076", "email": "hello@sundewgroup.com",
-    "image": SITE + "/img/v2/og.jpg", "priceRange": "$150–$495",
+    "image": SITE + "/img/v2/og.jpg", "priceRange": "$115–$275",
     "areaServed": ["Highland Park", "University Park", "Turtle Creek", "Uptown Dallas", "Preston Hollow", "Dallas, TX"],
     "openingHoursSpecification": [{"@type": "OpeningHoursSpecification",
                                    "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -87,7 +87,7 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
   <div class="wrap">
     <p class="foot-mark">sundew</p>
     <div class="foot-cols">
-      <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/sundew-private">Sundew Private</a><a href="/partners">Partners</a></div>
+      <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/partners">Partners</a></div>
       <div><h2>Say hi</h2><a href="tel:{PHONE_TEL}">{PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="mailto:business@sundewgroup.com">business@sundewgroup.com</a><a href="{INSTAGRAM}">@sundewdallas</a></div>
       <div><h2>Fine print</h2><a href="/account">My account</a><a href="/terms">Terms</a><a href="/waiver-of-liability">Waiver</a></div>
     </div>
@@ -155,8 +155,7 @@ def how():
 MENU = [
     ("The Signature", "A custom airbrush tan at your door, mixed for your skin and how dark you actually want to go.", "$150", "Book", "/book"),
     ("The Bride", "Your trial tan three weeks out and your wedding tan two days before. One formula, locked in.", "$275", "Book", "/book"),
-    ("The Party", "Bridal parties, bachelorettes and girls&rsquo; nights, tanned back to back in the suite.", "$150 a person", "Plan it", "/bridal-events#contact"),
-    ("Sundew Private", "Four tans a month for everyone under your roof. Twenty households, cancel anytime.", "$495 a month", "Apply", "/sundew-private#contact"),
+    ("The Party", "Bridal parties, bachelorettes and girls&rsquo; nights, tanned back to back in the suite. Four guests or more.", "$115 a person", "Plan it", "/bridal-events#contact"),
 ]
 
 
@@ -264,7 +263,7 @@ def faqs():
 
 
 def contact(title="Planning something bigger?", text="Bridal parties, events, partnerships and press. Tell us the date, the place and roughly how many people, and we&rsquo;ll reply within 24 hours.", selected=None):
-    topics = ["Bridal", "Event or group", "Sundew Private", "Partnership", "Press", "Something else"]
+    topics = ["Bridal", "Event or group", "Partnership", "Press", "Something else"]
     options = "".join(f"<option{' selected' if t == selected else ''}>{t}</option>" for t in topics)
     return f"""<section class="contact" id="contact">
   <div class="wrap grid">
@@ -367,7 +366,7 @@ page("spray-tans.html", "The Signature tan — Sundew", "The Sundew Signature: a
          mixed(), notes(), menu(title="Everything <em>else</em>", note=True), faqs(), closer()]),
      current="/spray-tans")
 
-page("bridal-events.html", "Brides & groups — Sundew", "Bridal and group spray tans in Dallas: trial and wedding tan for $275, and in-suite tanning for the whole bridal party at $150 a person.",
+page("bridal-events.html", "Brides & groups — Sundew", "Bridal and group spray tans in Dallas: trial and wedding tan for $275, and in-suite tanning for the whole bridal party at $115 a person.",
      "\n".join([
          page_hero("Brides &amp; groups", "Golden for the <em>whole group chat.</em>",
                    "Trial tans, wedding tans and the entire bridal party, tanned back to back in the suite. Everyone in the same light, mixed by the same hands.",
@@ -375,7 +374,7 @@ page("bridal-events.html", "Brides & groups — Sundew", "Bridal and group spray
                    f'<a class="btn btn-ink" href="#contact">Plan your date</a><a class="btn btn-line" href="/book">Book a trial</a>'),
          offer_cards([
              ("The Bride", "$275", "Your trial tan three weeks out and your wedding tan two days before, with the formula locked to your file."),
-             ("The Party", "$150 a person", "The bridal party, tanned in the suite the same evening as the bride."),
+             ("The Party", "$115 a person", "The bridal party, tanned in the suite the same evening as the bride. Four guests or more."),
              ("Events &amp; groups", "Quote", "Bachelorettes, birthdays, shoots and brand events. Tell us the date and headcount."),
          ]),
          steps("The bride&rsquo;s timeline", [
@@ -388,28 +387,6 @@ page("bridal-events.html", "Brides & groups — Sundew", "Bridal and group spray
          girls(),
          contact(title="Tell us about <em>the day.</em>", text="The date, the place and how many of you. We&rsquo;ll reply within 24 hours with a plan and a price.", selected="Bridal"),
      ]), current="/bridal-events")
-
-page("sundew-private.html", "Sundew Private — Sundew", "Sundew Private: four custom airbrush tans a month for your household, $495 a month, cancel anytime. Limited to twenty households.",
-     "\n".join([
-         page_hero("Sundew Private &middot; $495 a month", "Your tan, <em>on retainer.</em>",
-                   "Four tans a month for everyone under your roof, on a standing evening that&rsquo;s always yours. Twenty households, cancel anytime.",
-                   "floral", "A woman with a soft, natural tan in a floral silk shirt",
-                   f'<a class="btn btn-ink" href="#contact">Apply</a><a class="btn btn-line" href="#included">What&rsquo;s included</a>'),
-         offer_cards([
-             ("Save $105 a month", "4 tans", "The same four tans booked one at a time cost $600."),
-             ("The whole household", "Shared", "Your partner, your teens before formal, your houseguests. One membership."),
-             ("Twenty households", "Only", "We keep it small so your evening is always there."),
-         ]),
-         '<div id="included"></div>' + steps("What&rsquo;s included", [
-             "Four tans a month, for you or anyone living under your roof. Unused tans don&rsquo;t roll over.",
-             "First pick of Tuesday to Saturday times, before they open to anyone else.",
-             "Your formula on file, so every visit starts where the last one left off.",
-             "Cancel anytime. No contract, no fee, no notice period.",
-         ]),
-         prose("Who it&rsquo;s <em>for</em>", ["People who are tanned year-round, not just for one event: on camera, in front of clients, travelling often or simply used to looking a certain way. If you tan once a season, book singles. If you tan most weeks, this pays for itself.",
-                                              "Apply below. We&rsquo;ll call to set your standing evening and take the first month. Move or skip any tan with twelve hours&rsquo; notice."], tone="sand"),
-         contact(title="Apply for <em>Private.</em>", text="Tell us a little about your household and the evenings that suit you. We&rsquo;ll call within 24 hours.", selected="Sundew Private"),
-     ]), current="/sundew-private")
 
 page("partners.html", "Partners — Sundew", "Partner with Sundew: in-building tan nights for residential communities, in-suite tanning for hotel guests, and group tanning for planners and brands in Dallas.",
      "\n".join([
@@ -452,8 +429,7 @@ page("terms.html", "Terms & Conditions — Sundew", "Sundew's terms and conditio
 <p>We will wait up to 10 minutes if you are not ready when we arrive. Beyond that, your session may be shortened so the next client is not delayed, or rescheduled with the $40 late-cancellation fee applied.</p>
 <h2>Children and pets</h2>
 <p>For safety and sanitation, please keep pets and small children away from the tanning setup during your appointment.</p>
-<h2>Memberships</h2>
-<p>Sundew Private is a monthly membership billed at $495, which covers four tans a month shared across your household. It renews on the same date each month, and you may cancel at any time before your next renewal date with no cancellation fee. Membership is limited to twenty households.</p>
+<h2>Questions</h2>
 <p>If you have any questions, please contact us before booking. By booking a service with Sundew, you confirm that you have read and agreed to these terms.</p>"""))
 
 page("waiver-of-liability.html", "Waiver of Liability — Sundew", "Sundew's waiver of liability for spray tanning services.", legal("Waiver of liability", """
