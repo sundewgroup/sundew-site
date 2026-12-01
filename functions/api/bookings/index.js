@@ -6,6 +6,7 @@ import { openServiceSlots, openEventSlots } from "../../../lib/calendar.js";
 import { localDate, addMinutes } from "../../../lib/time.js";
 import { notify, siteOf, later } from "../../../lib/notify.js";
 import { forGuests } from "../../../lib/schema.js";
+import { findCard } from "../../../lib/gifts.js";
 
 export async function onRequestPost(ctx) {
   const { request, env } = ctx;
@@ -19,6 +20,11 @@ export async function onRequestPost(ctx) {
   if (isNaN(start)) return fail("Choose a time.");
   const notes = String(b.notes || "").slice(0, 1000);
   const db = env.DB;
+  let gift = null;
+  if (b.giftCode) {
+    gift = await findCard(db, b.giftCode);
+    if (!gift || gift.balance_cents <= 0) return fail("That gift card code isn't valid or has no balance left.");
+  }
 
   if (b.service) {
     const base = await db.prepare("SELECT * FROM services WHERE id = ? AND active = 1 AND public = 1").bind(b.service).first();
@@ -27,17 +33,17 @@ export async function onRequestPost(ctx) {
     const guests = group ? Math.round(Number(b.guests)) : 1;
     if (group && !(guests >= base.min_guests && guests <= base.max_guests)) return fail(`This booking is for ${base.min_guests} to ${base.max_guests} guests.`);
     const service = forGuests(base, guests);
-    const fullNotes = group ? `Party of ${guests}. ${notes}`.trim() : notes;
+    const fullNotes = [group && `Party of ${guests}.`, gift && `Gift card ${gift.code}.`, notes].filter(Boolean).join(" ");
     const address = String(b.address || "").trim().slice(0, 300);
     if (service.needs_address && address.length < 6) return fail("Please add the address for your appointment.");
     const slot = (await openServiceSlots(db, service, localDate(start))).find(s => s.start.getTime() === start.getTime());
     if (!slot) return fail("Sorry, that time was just taken. Please choose another.", 409);
     // Insert only if nothing overlapping has been booked in the meantime.
-    const r = await db.prepare(`INSERT INTO bookings (client_id, service_id, starts_at, ends_at, block_start, block_end, address, notes, price_cents, guests)
-      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (
+    const r = await db.prepare(`INSERT INTO bookings (client_id, service_id, starts_at, ends_at, block_start, block_end, address, notes, price_cents, guests, gift_code)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (
         SELECT 1 FROM bookings WHERE status != 'cancelled' AND event_id IS NULL AND block_start < ? AND block_end > ?)`)
       .bind(client.id, service.id, slot.start.toISOString(), slot.end.toISOString(), slot.blockStart.toISOString(), slot.blockEnd.toISOString(),
-        address, fullNotes, service.price_cents, guests, slot.blockEnd.toISOString(), slot.blockStart.toISOString()).run();
+        address, fullNotes, service.price_cents, guests, gift ? gift.code : null, slot.blockEnd.toISOString(), slot.blockStart.toISOString()).run();
     if (!r.meta.changes) return fail("Sorry, that time was just taken. Please choose another.", 409);
     await later(ctx, notify(env, r.meta.last_row_id, "confirmation", siteOf(request, env)));
     return json({ ok: true, id: r.meta.last_row_id });

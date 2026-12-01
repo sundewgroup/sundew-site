@@ -215,6 +215,7 @@ async function bookingPage(root) {
       <form class="form" novalidate>
         ${state.service.needs_address ? `<label>Address for your appointment<input name="address" autocomplete="street-address" required placeholder="Street, unit, city"></label>` : ""}
         <label>Anything we should know? <small>(optional)</small><textarea name="notes" rows="3" placeholder="Gate code, parking, the event you're tanning for"></textarea></label>
+        <label>Gift card code <small>(optional)</small><input name="gift" autocomplete="off" placeholder="GLOW-XXXX-XXXX"></label>
         <button class="btn btn-dark" type="submit">Book appointment</button>
         <p class="status" role="status" aria-live="polite"></p>
       </form>`;
@@ -222,7 +223,7 @@ async function bookingPage(root) {
     f.addEventListener("submit", async e => {
       e.preventDefault(); st.textContent = "Booking…";
       try {
-        await api("/api/bookings", { method: "POST", body: { service: state.service.id, guests: state.guests, start: state.start, address: f.address?.value, notes: f.notes.value } });
+        await api("/api/bookings", { method: "POST", body: { service: state.service.id, guests: state.guests, start: state.start, address: f.address?.value, notes: f.notes.value, giftCode: f.gift.value.trim() || undefined } });
         finish.innerHTML = `<h2 class="step-title">You're booked.</h2><p class="summary">${esc(state.service.name)}<br>${fmtWhen(state.start)}</p><p><a class="btn btn-dark" href="/account">See my appointments</a></p>`;
         times.innerHTML = ""; dates.innerHTML = "";
       } catch (err) { st.textContent = err.message; if (err.status === 409) drawTimes(); }
@@ -328,8 +329,55 @@ async function eventPage(root) {
   draw(false);
 }
 
+// ---------- gift cards (/gift) ----------
+async function giftPage(root) {
+  const holder = $("#gift-body", root);
+  const session = new URLSearchParams(location.search).get("session");
+  if (session) {
+    holder.innerHTML = `<p class="hint">Confirming your gift card…</p>`;
+    try {
+      const g = await api(`/api/gifts/confirm?session=${encodeURIComponent(session)}`);
+      holder.innerHTML = `<h2 class="step-title">Your gift is ready.</h2>
+        <p class="summary">${money(g.amount_cents)} Sundew gift card${g.to_name ? ` for ${esc(g.to_name)}` : ""}<br><strong class="gift-code">${esc(g.code)}</strong></p>
+        <p>We emailed it to ${esc(g.buyer_email)}${g.to_email ? ` and to ${esc(g.to_email)}` : ""}. To use it, book at sundewgroup.com/book and enter the code when confirming.</p>
+        <p><a class="btn btn-line" href="/gift">Send another</a></p>`;
+    } catch (err) { holder.innerHTML = `<p class="status">${esc(err.message)}</p>`; }
+    return;
+  }
+  const presets = [[150, "The Signature"], [275, "The Bride"], [460, "A party of four"]];
+  holder.innerHTML = `
+    <h2 class="step-title">Choose an amount</h2>
+    <div class="choices gift-amounts">${presets.map(([d, n]) => `<button class="choice" type="button" data-amt="${d}"><span class="choice-name">$${d}</span><span class="choice-meta">${n}</span></button>`).join("")}
+      <button class="choice" type="button" data-amt=""><span class="choice-name">Your amount</span><span class="choice-meta">$25 to $2,000</span></button></div>
+    <form class="form" novalidate>
+      <label class="custom-amt" hidden>Amount in dollars<input name="amount" type="number" min="25" max="2000" step="1" inputmode="numeric"></label>
+      <label>Your name<input name="buyerName" autocomplete="name" required></label>
+      <label>Your email <small>(we send the gift card here)</small><input name="buyerEmail" type="email" autocomplete="email" required></label>
+      <label>Their name <small>(optional)</small><input name="toName"></label>
+      <label>Their email <small>(optional, we'll send it to them too)</small><input name="toEmail" type="email"></label>
+      <label>A note <small>(optional)</small><textarea name="message" rows="2" maxlength="300"></textarea></label>
+      <button class="btn btn-dark" type="submit">Continue to payment</button>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>`;
+  const f = $("form", holder), st = $(".status", holder), custom = $(".custom-amt", holder);
+  let amount = 150;
+  holder.querySelectorAll("[data-amt]").forEach(b => b.addEventListener("click", () => {
+    holder.querySelectorAll("[data-amt]").forEach(x => x.classList.toggle("on", x === b));
+    amount = b.dataset.amt ? Number(b.dataset.amt) : null; custom.hidden = !!b.dataset.amt;
+    if (!b.dataset.amt) f.amount.focus();
+  }));
+  holder.querySelector("[data-amt]").classList.add("on");
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); st.textContent = "Opening secure payment…";
+    try {
+      const r = await api("/api/gifts", { method: "POST", body: { amount: amount ?? f.amount.value, buyerName: f.buyerName.value, buyerEmail: f.buyerEmail.value, toName: f.toName.value, toEmail: f.toEmail.value, message: f.message.value } });
+      location.href = r.url;
+    } catch (err) { st.textContent = err.message; }
+  });
+}
+
 const root = document.querySelector("[data-app]");
 if (root) {
-  const run = { book: bookingPage, event: eventPage }[root.dataset.app] || accountPage;
+  const run = { book: bookingPage, event: eventPage, gift: giftPage }[root.dataset.app] || accountPage;
   run(root).catch(err => { root.insertAdjacentHTML("beforeend", `<p class="status">${esc(err.message)}</p>`); });
 }

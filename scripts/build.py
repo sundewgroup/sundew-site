@@ -11,11 +11,11 @@ PHONE = "(972) 677-9076"
 PHONE_TEL = "+19726779076"
 SMS = "sms:+19726779076"
 SITE = "https://www.sundewgroup.com"
-V = "v=21"  # bump to bust caches when css/js change
-PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "partners.html", "terms.html", "waiver-of-liability.html"]
+V = "v=22"  # bump to bust caches when css/js change
+PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "partners.html", "gift.html", "terms.html", "waiver-of-liability.html"]
 
 NAV = [("/spray-tans", "The tan"), ("/bridal-events", "Brides &amp; groups"),
-       ("/partners", "Partners")]
+       ("/partners", "Partners"), ("/gift", "Gift cards")]
 
 IG_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
            '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/>'
@@ -87,7 +87,7 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
   <div class="wrap">
     <p class="foot-mark">sundew</p>
     <div class="foot-cols">
-      <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/partners">Partners</a></div>
+      <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/partners">Partners</a><a href="/gift">Gift cards</a></div>
       <div><h2>Say hi</h2><a href="{SMS}">Text {PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="{INSTAGRAM}">@sundewdallas</a></div>
       <div><h2>Fine print</h2><a href="/account">My account</a><a href="/terms">Terms</a><a href="/waiver-of-liability">Waiver</a></div>
     </div>
@@ -429,6 +429,8 @@ page("terms.html", "Terms & Conditions — Sundew", "Sundew's terms and conditio
 <p>We will wait up to 10 minutes if you are not ready when we arrive. Beyond that, your session may be shortened so the next client is not delayed, or rescheduled with the $40 late-cancellation fee applied.</p>
 <h2>Children and pets</h2>
 <p>For safety and sanitation, please keep pets and small children away from the tanning setup during your appointment.</p>
+<h2>Gift cards</h2>
+<p>Sundew gift cards are paid in full when bought, never expire, and can be used toward any Sundew service booked online. Enter the code when you confirm a booking; the balance is applied to the total after your appointment and any remainder is charged to your saved card. Unused balance stays on the card for next time. Gift cards can&rsquo;t be exchanged for cash except where the law requires it. Treat the code like cash: we can&rsquo;t replace a code someone else has used.</p>
 <h2>Questions</h2>
 <p>If you have any questions, please contact us before booking. By booking a service with Sundew, you confirm that you have read and agreed to these terms.</p>"""))
 
@@ -461,6 +463,13 @@ page("book.html", "Book — Sundew", "Book a private airbrush spray tan with Sun
 <div id="step-time"></div>
 <div id="step-finish"></div>
 </div></div></section>""" + APP_JS, cta_bar=False)
+
+page("gift.html", "Gift cards — Sundew", "Give the glow: Sundew gift cards for a private airbrush tan at home in Dallas. Sent by email in minutes, never expire.", """<section class="app-page"><div class="wrap"><div class="col" data-app="gift">
+<p class="eyebrow">Gift cards</p>
+<h1>Give the <em>glow.</em></h1>
+<p class="lead">A private airbrush tan, brought to their door. Sent by email in minutes, used on any Sundew booking, and it never expires.</p>
+<div id="gift-body"><p class="hint">Loading…</p></div>
+</div></div></section>""" + APP_JS, current="/gift", cta_bar=False)
 
 page("event.html", "Book — Sundew", "Book your spot with Sundew.", """<section class="app-page"><div class="wrap"><div class="col" data-app="event">
 <div id="event-head"><p class="hint">Loading…</p></div>

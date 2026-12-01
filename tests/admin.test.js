@@ -22,6 +22,9 @@ import * as adminEvents from "../functions/api/admin/events/index.js";
 import * as adminEvent from "../functions/api/admin/events/[id].js";
 import * as settings from "../functions/api/admin/settings.js";
 import * as blocks from "../functions/api/admin/blocks.js";
+import * as gifts from "../functions/api/gifts/index.js";
+import * as giftConfirm from "../functions/api/gifts/confirm.js";
+import * as giftCheck from "../functions/api/gifts/check.js";
 
 function d1(sqlite) {
   const stmt = (sql, args = []) => ({
@@ -36,6 +39,7 @@ function d1(sqlite) {
 
 const sent = [], stripeCalls = [];
 let declineNext = false;
+const unpaid = new Set();
 globalThis.fetch = async (url, opts = {}) => {
   url = String(url);
   if (url === "https://api.resend.com/emails") { sent.push(JSON.parse(opts.body)); return new Response("{}"); }
@@ -46,6 +50,8 @@ globalThis.fetch = async (url, opts = {}) => {
     : path.startsWith("/setup_intents/") ? { id: "seti_1", status: "succeeded", customer: "cus_1", payment_method: "pm_1" }
     : path.startsWith("/payment_methods/") ? { id: "pm_1", card: { brand: "visa", last4: "4242" } }
     : path === "/payment_intents" ? { id: "pi_" + stripeCalls.length, status: "succeeded" }
+    : path === "/checkout/sessions" ? { id: "cs_test_" + stripeCalls.length, url: "https://checkout.stripe.com/c/pay/cs_test" }
+    : path.startsWith("/checkout/sessions/") ? { id: path.split("/")[3], payment_status: unpaid.has(path.split("/")[3]) ? "unpaid" : "paid" }
     : { id: "x" };
   return new Response(JSON.stringify(out));
 };
@@ -178,10 +184,10 @@ test("settings: hours, prices and time off change what clients can book", async 
   assert.equal(put.status, 200, JSON.stringify(put.data));
   const after = (await call(settings, "GET", "/api/admin/settings", { tok: ADMIN })).data;
   assert.equal(after.services.find(v => v.id === "signature").price_cents, 16000);
-  const day3 = new Date(Date.parse(D + "T12:00:00Z") + 14 * 864e5).toISOString().slice(0, 10);
+  const day3 = new Date(Date.parse(D + "T12:00:00Z") + 7 * 864e5).toISOString().slice(0, 10);
   let open = (await call(slots, "GET", `/api/slots?service=signature&date=${day3}`)).data.slots;
   assert.ok(open.includes(localToUtc(day3, 720).toISOString()));
-  assert.ok(!open.includes(localToUtc(day3, 600).toISOString()));
+  assert.ok(!open.includes(localToUtc(day3, 900).toISOString()));
   // all-day time off closes the day
   const blk = await call(blocks, "POST", "/x", { tok: ADMIN, body: { date: day3, start: "00:00", end: "24:00", note: "Vacation" } });
   assert.equal(blk.status, 200, JSON.stringify(blk.data));
@@ -242,4 +248,49 @@ test("contact form: saves, emails hello@ with reply-to, ignores spam, rate-limit
   for (let i = 0; i < 4; i++) await post(good, "9.9.9.9");
   assert.equal((await post(good, "9.9.9.9")).status, 200);
   assert.equal((await post(good, "9.9.9.9")).status, 429);
+});
+
+
+test("gift cards: buy through Stripe, email the code once, redeem against a booking", async () => {
+  assert.equal((await call(gifts, "POST", "/api/gifts", { body: { amount: 10, buyerEmail: "a@b.co" } })).status, 400);
+  const r = await call(gifts, "POST", "/api/gifts", { body: { amount: 100, buyerName: "Mom", buyerEmail: "mom@example.com", toName: "Dee", toEmail: "dee@example.com", message: "Merry Christmas" } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.match(r.data.url, /checkout\.stripe\.com/);
+  const co = stripeCalls.filter(c => c[1] === "/checkout/sessions").at(-1);
+  assert.match(co[2], /unit_amount%5D=10000/);
+  const session = sqlite.prepare("SELECT checkout_session FROM gift_cards ORDER BY id DESC").get().checkout_session;
+  // unpaid sessions don't activate
+  unpaid.add(session);
+  assert.equal((await call(giftConfirm, "GET", `/api/gifts/confirm?session=${session}`)).status, 402);
+  unpaid.delete(session);
+  const before = sent.length;
+  const c1 = await call(giftConfirm, "GET", `/api/gifts/confirm?session=${session}`);
+  assert.equal(c1.status, 200, JSON.stringify(c1.data));
+  assert.match(c1.data.code, /^GLOW-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+  assert.equal(sent.length, before + 2);                     // buyer and recipient
+  assert.ok(sent.at(-1).text.includes(c1.data.code));
+  const c2 = await call(giftConfirm, "GET", `/api/gifts/confirm?session=${session}`);
+  assert.equal(c2.data.code, c1.data.code);
+  assert.equal(sent.length, before + 2);                     // not emailed twice
+  const chk = await call(giftCheck, "GET", `/api/gifts/check?code=${c1.data.code.toLowerCase().replace(/-/g, " ")}`);
+  assert.equal(chk.data.balance_cents, 10000);
+  assert.equal((await call(giftCheck, "GET", "/api/gifts/check?code=GLOW-AAAA-AAAA")).status, 404);
+
+  // book with the code: $100 gift comes off a $150 tan, card pays $50
+  sqlite.exec("DELETE FROM hours; INSERT INTO hours (weekday, start_min, end_min) VALUES (4, 540, 1140); UPDATE services SET price_cents = 15000, active = 1 WHERE id = 'signature'");
+  const day3 = new Date(Date.parse(D + "T12:00:00Z") + 14 * 864e5).toISOString().slice(0, 10);
+  const bad = await call(bookings, "POST", "/api/bookings", { tok: CLIENT, body: { service: "signature", start: localToUtc(day3, 900).toISOString(), address: "5 Elm St, Dallas", giftCode: "GLOW-NOPE-NOPE" } });
+  assert.equal(bad.status, 400);
+  const bk = await call(bookings, "POST", "/api/bookings", { tok: CLIENT, body: { service: "signature", start: localToUtc(day3, 900).toISOString(), address: "5 Elm St, Dallas", giftCode: c1.data.code } });
+  assert.equal(bk.status, 200, JSON.stringify(bk.data));
+  const id = String(bk.data.id);
+  declineNext = true;
+  assert.equal((await call(complete, "POST", "/x", { tok: ADMIN, params: { id }, body: {} })).status, 402);
+  assert.equal(sqlite.prepare("SELECT balance_cents FROM gift_cards WHERE code = ?").get(c1.data.code).balance_cents, 10000);   // restored after decline
+  const done = await call(complete, "POST", "/x", { tok: ADMIN, params: { id }, body: {} });
+  assert.equal(done.status, 200, JSON.stringify(done.data));
+  assert.equal(done.data.paid_cents, 15000);
+  assert.equal(done.data.gift_cents, 10000);
+  assert.match(stripeCalls.filter(c => c[1] === "/payment_intents").at(-1)[2], /amount=5000/);
+  assert.equal(sqlite.prepare("SELECT balance_cents FROM gift_cards WHERE code = ?").get(c1.data.code).balance_cents, 0);
 });
