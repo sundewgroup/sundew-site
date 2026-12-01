@@ -1,0 +1,56 @@
+[
+ {"kind":"avatar","out":"00-profile/profile-photo-espresso.jpg","bg":"ink","fg":"bone"},
+ {"kind":"avatar","out":"00-profile/profile-photo-bone.jpg","bg":"bone","fg":"ink"},
+ {"kind":"highlight","out":"00-profile/highlight-1-book.jpg","word":"book","bg":"ink"},
+ {"kind":"highlight","out":"00-profile/highlight-2-menu.jpg","word":"menu","bg":"ink"},
+ {"kind":"highlight","out":"00-profile/highlight-3-brides.jpg","word":"brides","bg":"ink"},
+ {"kind":"highlight","out":"00-profile/highlight-4-notes.jpg","word":"notes","bg":"ink"},
+ {"kind":"highlight","out":"00-profile/highlight-5-places.jpg","word":"places","bg":"ink"},
+
+ {"kind":"reel","out":"01-reel-this-tan-has-been-places/cover.jpg","img":"street","pos":"50% 30%","kicker":"New York &middot; fashion week","head":"This tan has <em style='color:#e0a679'>been places.</em>","place":"bottom: 420px","size":150},
+ {"kind":"end","out":"01-reel-this-tan-has-been-places/end-card.jpg","bg":"ink","top":620,"kicker":"Private airbrush tanning &middot; Dallas","head":"You forgot your tan. <em>We brought it.</em>","cta":"Book at sundewgroup.com","size":140},
+
+ {"kind":"type","out":"02-you-forgot-your-tan/1.jpg","bg":"ink","top":330,"kicker":"Private airbrush tanning &middot; Dallas","head":"You forgot<br>your tan.<br><em>We brought it.</em>","size":176,"sticker":{"pos":"right:80px;top:80px","text":"as seen backstage &#183; new york swim week &#183;"},"url":true},
+
+ {"kind":"photo","out":"03-we-bring-the-whole-spa/1.jpg","img":"tent","pos":"50% 35%","kicker":"What arrives with us","head":"We bring the <em style='color:#e0a679'>whole spa.</em>","count":"01 / 05"},
+ {"kind":"photo","out":"03-we-bring-the-whole-spa/2.jpg","img":"slippers","pos":"50% 50%","kicker":"No. 1","head":"The <em style='color:#e0a679'>slippers.</em>","sub":"Yours to keep. Your floors stay spotless.","count":"02 / 05"},
+ {"kind":"photo","out":"03-we-bring-the-whole-spa/3.jpg","img":"robe","pos":"50% 30%","kicker":"No. 2","head":"The <em style='color:#e0a679'>robe.</em>","sub":"Fresh, and laid out before you're even ready.","count":"03 / 05"},
+ {"kind":"photo","out":"03-we-bring-the-whole-spa/4.jpg","img":"bottle","pos":"50% 50%","kicker":"No. 3","head":"Your shade, <em style='color:#e0a679'>mixed on the spot.</em>","sub":"For your skin and how dark you actually want to go.","count":"04 / 05"},
+ {"kind":"type","out":"03-we-bring-the-whole-spa/5.jpg","bg":"bone","kicker":"Set up in minutes","head":"Gone without<br>a <em>trace.</em>","body":"We leave the room exactly as we found it. All that's left is the glow.","cta":"Book at sundewgroup.com","count":"05 / 05"},
+
+ {"kind":"type","out":"04-three-steps-zero-salons/1.jpg","bg":"bone","top":330,"kicker":"How it works","head":"Three steps.<br><em>Zero</em> salons.","size":180,"count":"01 / 05"},
+ {"kind":"note","out":"04-three-steps-zero-salons/2.jpg","bg":"sand","kicker":"Step 01","head":"Book in <em>two minutes.</em>","body":"Pick your tan, a day and a time at sundewgroup.com. Save a card; nothing is charged until after.","count":"02 / 05","size":150},
+ {"kind":"note","out":"04-three-steps-zero-salons/3.jpg","bg":"sand","kicker":"Step 02","head":"We bring the <em>whole spa.</em>","body":"Tent, robe, slippers and your solution, mixed on the spot. Your home, your hotel or the bridal suite.","count":"03 / 05","size":150},
+ {"kind":"note","out":"04-three-steps-zero-salons/4.jpg","bg":"sand","kicker":"Step 03","head":"Sleep <em>on it.</em>","body":"Rinse in the morning and wake up golden. No streaks, no orange, no one has to know.","count":"04 / 05","size":150},
+ {"kind":"type","out":"04-three-steps-zero-salons/5.jpg","bg":"ink","kicker":"Tuesday to Saturday &middot; 9 to 7","head":"Your glow, <em>on call.</em>","cta":"Book at sundewgroup.com","count":"05 / 05"},
+
+ {"kind":"reel","out":"05-reel-your-tan-makes-house-calls/cover.jpg","img":"/home/claude/ig/robe-grey.jpg","pos":"50% 40%","kicker":"Bring the girls","head":"Your tan makes <em style='color:#e0a679'>house calls.</em>","place":"bottom: 420px","size":150},
+ {"kind":"end","out":"05-reel-your-tan-makes-house-calls/end-card.jpg","bg":"ink","top":620,"kicker":"Four tans &middot; one living room","head":"Everyone leaves <em>golden.</em>","cta":"Book at sundewgroup.com","size":150},
+
+ {"kind":"type","out":"06-the-menu/1.jpg","bg":"cherry","top":330,"kicker":"The menu","head":"Short,<br><em>on purpose.</em>","size":190,"count":"01 / 03"},
+ {"kind":"menu","out":"06-the-menu/2.jpg","head":"The <em>menu</em>","items":[["The Signature","A custom airbrush tan at your door.","$150"],["The Bride","Trial three weeks out, wedding tan two days before.","$275"],["The Party","Bridal parties and girls' nights, in the suite.","$150 pp"],["Sundew Private","Four tans a month for your household.","$495/mo"]],"note":"Nothing is charged when you book. Cancel free up to 12 hours before.","count":"02 / 03"},
+ {"kind":"type","out":"06-the-menu/3.jpg","bg":"ink","kicker":"Book in two minutes","head":"Pick one.<br><em>We'll bring it.</em>","cta":"Book at sundewgroup.com","count":"03 / 03"},
+
+ {"kind":"photo","out":"07-book-in-two-minutes/1.jpg","img":"dress","pos":"50% 25%","kicker":"Highland Park &middot; Turtle Creek &middot; Dallas","head":"Book in two minutes. <em style='color:#e0a679'>Pay after.</em>","url":true},
+
+ {"kind":"type","out":"08-the-december-calendar/1.jpg","bg":"sand","top":300,"kicker":"Dallas &middot; December","head":"When to tan for <em>every date on the calendar.</em>","size":150,"count":"01 / 05"},
+ {"kind":"note","out":"08-the-december-calendar/2.jpg","bg":"bone","kicker":"Holiday parties","head":"Tan the Wednesday or <em>Thursday before.</em>","body":"For any Friday or Saturday party this month. A tan looks its best one to two days in.","count":"02 / 05","size":140},
+ {"kind":"note","out":"08-the-december-calendar/3.jpg","bg":"bone","kicker":"Christmas","head":"Tan December <em>22 or 23.</em>","body":"For Christmas Eve and Christmas Day.","count":"03 / 05","size":160},
+ {"kind":"note","out":"08-the-december-calendar/4.jpg","bg":"bone","kicker":"New Year's Eve","head":"Tan December <em>29 or 30.</em>","body":"Midnight looks better with a tan.","count":"04 / 05","size":160},
+ {"kind":"type","out":"08-the-december-calendar/5.jpg","bg":"ink","kicker":"Appointments are limited","head":"Save the dates. <em>Then book them.</em>","cta":"Book at sundewgroup.com","count":"05 / 05"},
+
+ {"kind":"photo","out":"09-new-look-same-glow/1.jpg","img":"cowboy","pos":"50% 30%","kicker":"Welcome to the new Sundew","head":"New look. <em style='color:#e0a679'>Same glow.</em>","sticker":{"pos":"right:70px;top:70px","text":"the new sundewgroup.com &#183; book online &#183;"},"url":true,"size":150},
+
+ {"kind":"type","out":"10-tan-notes/1.jpg","bg":"sand","top":330,"kicker":"Save this one","head":"Tan notes: <em>the cheat sheet.</em>","size":160,"count":"01 / 06"},
+ {"kind":"note","out":"10-tan-notes/2.jpg","kicker":"Tan note 01","head":"Before.","body":"Exfoliate 24 to 48 hours out. Shave or wax at least a day before. Nails and facials go before your tan, not after.","count":"02 / 06"},
+ {"kind":"note","out":"10-tan-notes/3.jpg","kicker":"Tan note 02","head":"Day <em>of.</em>","body":"Clean skin only: no lotion, deodorant, perfume or makeup. Have something loose and dark to change into.","count":"03 / 06"},
+ {"kind":"note","out":"10-tan-notes/4.jpg","kicker":"Tan note 03","head":"After.","body":"Rinse after 2 to 8 hours, depending on your solution. Most people tan in the evening and shower in the morning.","count":"04 / 06"},
+ {"kind":"note","out":"10-tan-notes/5.jpg","kicker":"Tan note 04","head":"Make it <em>last.</em>","body":"Moisturize daily with something fragrance-free. Skip oils, scrubs and long, steamy showers.","count":"05 / 06"},
+ {"kind":"note","out":"10-tan-notes/6.jpg","kicker":"Tan note 05","head":"Timing.","body":"Book one to two days before an event. Brides: trial three weeks out, the real thing two days before.","count":"06 / 06"},
+
+ {"kind":"photo","out":"11-this-tan-has-been-places/1.jpg","img":"tribeca","pos":"50% 40%","kicker":"Where Sundew has been","head":"This tan has <em style='color:#e0a679'>been places.</em>","count":"01 / 05"},
+ {"kind":"photo","out":"11-this-tan-has-been-places/2.jpg","img":"street","pos":"50% 35%","kicker":"New York","head":"Fashion <em style='color:#e0a679'>week.</em>","count":"02 / 05"},
+ {"kind":"photo","out":"11-this-tan-has-been-places/3.jpg","img":"zine","pos":"50% 50%","kicker":"Dallas","head":"Hotel <em style='color:#e0a679'>Swexan.</em>","count":"03 / 05"},
+ {"kind":"photo","out":"11-this-tan-has-been-places/4.jpg","img":"sign","pos":"50% 40%","kicker":"Pop-ups","head":"The tan <em style='color:#e0a679'>station.</em>","count":"04 / 05"},
+ {"kind":"type","out":"11-this-tan-has-been-places/5.jpg","bg":"ink","kicker":"Next stop","head":"Your <em>living room.</em>","cta":"Book at sundewgroup.com","count":"05 / 05"}
+]
