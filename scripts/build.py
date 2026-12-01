@@ -88,7 +88,7 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
     <p class="foot-mark">sundew</p>
     <div class="foot-cols">
       <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/partners">Partners</a></div>
-      <div><h2>Say hi</h2><a href="tel:{PHONE_TEL}">{PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="{INSTAGRAM}">@sundewdallas</a></div>
+      <div><h2>Say hi</h2><a href="{SMS}">Text {PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="{INSTAGRAM}">@sundewdallas</a></div>
       <div><h2>Fine print</h2><a href="/account">My account</a><a href="/terms">Terms</a><a href="/waiver-of-liability">Waiver</a></div>
     </div>
     <p class="foot-note">Private airbrush tanning in Highland Park, Turtle Creek and select Dallas neighborhoods. By appointment, Tuesday to Saturday, 9 to 7. &copy; Sundew <span id="year">2026</span></p>
@@ -270,7 +270,7 @@ def contact(title="Planning something bigger?", text="Bridal parties, events, pa
     <div class="intro">
       <h2 class="section-title">{title}</h2>
       <p>{text}</p>
-      <p>Rather talk? Call or text <a href="tel:{PHONE_TEL}">{PHONE}</a>, or email <a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a>.</p>
+      <p>Rather text? Message us at <a href="{SMS}">{PHONE}</a>, or email <a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a>.</p>
     </div>
     <form class="form" id="inquiry" novalidate>
       <div class="row">
@@ -454,7 +454,7 @@ page("book.html", "Book — Sundew", "Book a private airbrush spray tan with Sun
 <p class="eyebrow">Book a tan</p>
 <h1>Let&rsquo;s get you <em>golden.</em></h1>
 <p class="lead">Choose your tan, then a day and a time. You&rsquo;ll save a card to hold your spot; nothing is charged until after your appointment.</p>
-<p class="hint">Questions first? Call or text <a href="tel:+19726779076">(972) 677-9076</a>.</p>
+<p class="hint">Questions first? Text us at <a href="sms:+19726779076">(972) 677-9076</a>.</p>
 <h2 class="step-title">Choose your tan</h2>
 <div class="choices" id="step-service"><p class="hint">Loading…</p></div>
 <div id="step-date"></div>
