@@ -57,7 +57,7 @@ def page(path, title, description, body, current=None, robots=None):
 </main>
 <footer class="site-footer">
   <p>Sundew is currently serving Highland Park, Turtle Creek, and select Dallas neighborhoods. All sessions are offered by private appointment only.</p>
-  <p class="reach">Call or text <a href="tel:{PHONE_TEL}">{PHONE}</a> &middot; <a href="mailto:business@sundewgroup.com">business@sundewgroup.com</a></p>
+  <p class="reach">Call or text <a href="tel:{PHONE_TEL}">{PHONE}</a> &middot; <a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a></p>
   <p>&copy; Sundew <span id="year">2026</span> &middot; <a href="/terms">Terms &amp; Conditions</a> &middot; <a href="/waiver-of-liability">Waiver of Liability</a> &middot; <a href="/account">My account</a></p>
   <a class="ig" href="{INSTAGRAM}" aria-label="Sundew on Instagram">{IG_ICON}</a>
 </footer>
@@ -177,7 +177,7 @@ def contact():
     <div class="intro">
       <h2>Tell us what you&rsquo;re planning</h2>
       <p>For bridal, events, partnerships and press. Tell us the date, location and group size, and we&rsquo;ll reply within 24 hours. To book a single tan, use Book Now above.</p>
-      <p>Prefer to talk? Call or text <a href="tel:{PHONE_TEL}">{PHONE}</a>.</p>
+      <p>Prefer to talk? Call or text <a href="tel:{PHONE_TEL}">{PHONE}</a>, or email <a href="mailto:business@sundewgroup.com">business@sundewgroup.com</a>.</p>
     </div>
     <form class="form" id="inquiry" novalidate>
       <div class="row">

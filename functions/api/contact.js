@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
   const rows = [["Name", name], ["Email", email], ["Phone", phone], ["Help with", topic], ["Event or wedding date", date]].filter(x => x[1]);
   try {
     await sendEmail(env, {
-      to: env.CONTACT_TO || env.EMAIL_REPLY_TO || "business@sundewgroup.com",
+      to: env.CONTACT_TO || "business@sundewgroup.com",
       replyTo: email,
       subject: `Website inquiry: ${topic} from ${name}`,
       text: rows.map(([k, v]) => `${k}: ${v}`).join("\n") + "\n\n" + message + "\n\n(Reply to this email to answer them directly.)",
