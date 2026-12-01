@@ -5,13 +5,54 @@
 
   var header = document.querySelector(".site-header");
   var toggle = document.querySelector(".menu-toggle");
-  if (header && toggle) {
-    toggle.addEventListener("click", function () {
-      var open = header.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      document.body.style.overflow = open ? "hidden" : "";
-    });
+  function setMenu(open) {
+    header.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    document.body.classList.toggle("menu-open", open);
   }
+  if (header && toggle) {
+    toggle.addEventListener("click", function () { setMenu(!header.classList.contains("open")); });
+    header.querySelectorAll(".nav a").forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+  }
+
+  /* Header hairline and the phone booking bar appear once you start scrolling. */
+  var bar = document.querySelector(".cta-bar");
+  function onScroll() {
+    var y = window.scrollY;
+    if (header) header.classList.toggle("scrolled", y > 8);
+    if (bar) bar.classList.toggle("show", y > 420 && (window.innerHeight + y) < document.body.scrollHeight - 260);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* Fade sections in as they scroll into view. */
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* Drag the photo strip with a mouse (touch scrolls natively). */
+  document.querySelectorAll(".strip").forEach(function (strip) {
+    var down = false, startX = 0, startScroll = 0, moved = false;
+    strip.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse") return;
+      down = true; moved = false; startX = e.clientX; startScroll = strip.scrollLeft;
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) { moved = true; strip.classList.add("dragging"); }
+      strip.scrollLeft = startScroll - dx;
+    });
+    window.addEventListener("pointerup", function () { down = false; strip.classList.remove("dragging"); });
+    strip.addEventListener("click", function (e) { if (moved) e.preventDefault(); }, true);
+  });
 
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
