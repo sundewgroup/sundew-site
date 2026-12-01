@@ -88,7 +88,7 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
     <p class="foot-mark">sundew</p>
     <div class="foot-cols">
       <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/partners">Partners</a><a href="/gift">Gift cards</a></div>
-      <div><h2>Say hi</h2><a href="{SMS}">Text {PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="{INSTAGRAM}">@sundewdallas</a></div>
+      <div><h2>Say hi</h2><a href="{SMS}">Text {PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="{INSTAGRAM}">Follow us on Instagram @sundewdallas</a></div>
       <div><h2>Fine print</h2><a href="/account">My account</a><a href="/terms">Terms</a><a href="/waiver-of-liability">Waiver</a></div>
     </div>
     <p class="foot-note">Private airbrush tanning in Highland Park, Turtle Creek and select Dallas neighborhoods. By appointment, Tuesday to Saturday, 9 to 7. &copy; Sundew <span id="year">2026</span></p>
