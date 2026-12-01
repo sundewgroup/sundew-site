@@ -116,7 +116,7 @@ def home_hero():
   <div class="hero-copy">
     <p class="eyebrow">Private airbrush tanning &middot; Dallas</p>
     <h1>You forgot<br> your tan. <em>We brought it.</em></h1>
-    <p class="lede">Custom airbrush tans, mixed for your skin and done in your home, hotel or bridal suite. Book in two minutes. Pay after.</p>
+    <p class="lede">Custom airbrush tans, mixed for your skin and done in your home, hotel or bridal suite. Booked in two minutes, golden by morning.</p>
     <div class="actions"><a class="btn btn-ink" href="/book">Book a tan</a><a class="btn btn-line" href="#menu">See the menu</a></div>
   </div>
   <div class="hero-media">{img("cowboy", "A client laughing in a cowboy hat at a pool table, golden and glowing", eager=True)}{STICKER}</div>
@@ -134,9 +134,9 @@ def ticker():
 def how():
     steps = [
         ("tote", "A green Sundew tote that reads hot girls get checked, with Sundew slippers", "Book in two minutes",
-         "Pick your tan, a day and a time. Save a card; nothing is charged until after."),
-        ("tent", "The Sundew tanning tent set up in a hotel room, a white robe hanging inside", "We bring the whole spa",
-         "Tent, robe, slippers and your solution, mixed on the spot. Set up in minutes, gone without a trace."),
+         "Pick your tan, a day and a time online. It takes about two minutes."),
+        ("tent", "The Sundew tanning tent set up in a hotel room", "We come to you",
+         "The tent, the airbrush and your shade, mixed on the spot. Set up in minutes, gone without a trace."),
         ("dress", "A woman in a white dress against an ivy wall, with a natural, even tan", "Sleep on it",
          "Rinse in the morning and wake up golden. No streaks, no orange, no one has to know."),
     ]
@@ -244,7 +244,7 @@ def notes():
 
 
 FAQS = [
-    ("Where does the tan happen?", "<p>Wherever you are: your home, your hotel or the bridal suite. We bring the tent, robe and slippers and leave the room exactly as we found it. We currently serve Highland Park, Turtle Creek and select Dallas neighborhoods.</p>"),
+    ("Where does the tan happen?", "<p>Wherever you are: your home, your hotel or the bridal suite. We bring the tent and everything else, and leave the room exactly as we found it. We currently serve Highland Park, Turtle Creek and select Dallas neighborhoods.</p>"),
     ("What do I wear?", "<p>Whatever you&rsquo;re comfortable in. Most people go nude or wear a disposable thong, which we bring. Men must wear undergarments.</p>"),
     ("Will I look orange?", "<p>No. Your solution is mixed for your skin tone and how deep you want to go, and it develops into a natural, even colour.</p>"),
     ("How long does it last?", "<p>About a week, longer if you moisturize daily and skip oils and long hot showers.</p>"),
@@ -356,10 +356,10 @@ page("spray-tans.html", "The Signature tan — Sundew", "The Sundew Signature: a
      "\n".join([
          page_hero("The Signature &middot; $150", "One tan. <em>Mixed for you.</em>",
                    "A custom airbrush tan at your door, Tuesday to Saturday. About twenty minutes in the tent, and you sleep on the rest.",
-                   "tent", "The Sundew tanning tent set up in a hotel room with a white robe inside",
+                   "tent", "The Sundew tanning tent set up in a hotel room",
                    f'<a class="btn btn-ink" href="/book">Book the Signature</a><a class="btn btn-line" href="#notes">Prep notes</a>'),
          steps("What actually happens", [
-             "We arrive with the tent, the airbrush, a robe, slippers and your solution.",
+             "We arrive with the tent, the airbrush and your solution.",
              "We mix your shade on the spot: your skin, your plans and how dark you actually want to go.",
              "Twenty minutes in the tent. You rinse after 2 to 8 hours depending on your solution; most people tan in the evening and shower in the morning.",
              "Nothing is charged when you book. Your card is charged after your appointment is done.",
