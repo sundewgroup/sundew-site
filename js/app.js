@@ -289,7 +289,7 @@ async function eventPage(root) {
   let ev = series ? null : evs[0], start = null, pair = false;
   const base = series || ev;
   document.title = base.title + " — Sundew";
-  const pairLine = base.pair_price_cents != null ? ` &middot; ${money(base.pair_price_cents / 2)} each with a neighbor` : "";
+  const pairLine = base.pair_price_cents != null && base.pair_price_cents / 2 < base.price_cents ? ` &middot; ${money(base.pair_price_cents / 2)} each with a neighbor` : "";
   head.innerHTML = series
     ? `<p class="kicker">Residents only</p><h1>${esc(base.title)}</h1>
        <p class="lead">${base.location ? esc(base.location) + "<br>" : ""}${money(base.price_cents)} a tan${pairLine}</p>
@@ -312,7 +312,7 @@ async function eventPage(root) {
       const pairOk = ev.pair_price_cents != null;
       const usable = ev.slots.filter(s => pair ? s.pairOpen : s.open);
       body = `<h2 class="step-title">Choose a time</h2>
-        ${pairOk ? `<label class="check"><input type="checkbox" data-pair ${pair ? "checked" : ""}> Booking with a neighbor? Two tans back to back, ${money(ev.pair_price_cents / 2)} each.</label>` : ""}
+        ${pairOk ? `<label class="check"><input type="checkbox" data-pair ${pair ? "checked" : ""}> Booking with a neighbor? Two tans back to back, ${money(ev.pair_price_cents / 2)} each (${money(ev.pair_price_cents)} total).</label>` : ""}
         ${usable.length ? `<div class="times">${ev.slots.map(s => { const ok = pair ? s.pairOpen : s.open; return `<button class="time${start === s.start && ok ? " on" : ""}" type="button" data-start="${s.start}" ${ok ? "" : "disabled"}>${fmtTime(s.start)}</button>`; }).join("")}</div>`
           : `<p class="hint">${pair ? "No two spots in a row are left this evening. Try booking one tan each, or another evening." : "Every spot is taken. Message us on Instagram to join the waitlist."}</p>`}`;
     }

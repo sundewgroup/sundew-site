@@ -11,7 +11,7 @@ PHONE = "(972) 677-9076"
 PHONE_TEL = "+19726779076"
 SMS = "sms:+19726779076"
 SITE = "https://www.sundewgroup.com"
-V = "v=24"  # bump to bust caches when css/js change
+V = "v=25"  # bump to bust caches when css/js change
 PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "partners.html", "gift.html", "terms.html", "waiver-of-liability.html"]
 
 NAV = [("/spray-tans", "The Tan"), ("/bridal-events", "Brides &amp; Groups"),
