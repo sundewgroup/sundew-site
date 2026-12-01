@@ -11,7 +11,7 @@ PHONE = "(972) 677-9076"
 PHONE_TEL = "+19726779076"
 SMS = "sms:+19726779076"
 SITE = "https://www.sundewgroup.com"
-V = "v=22"  # bump to bust caches when css/js change
+V = "v=23"  # bump to bust caches when css/js change
 PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "partners.html", "gift.html", "terms.html", "waiver-of-liability.html"]
 
 NAV = [("/spray-tans", "The Tan"), ("/bridal-events", "Brides &amp; groups"),
@@ -42,7 +42,7 @@ def img(name, alt, cls="", eager=False, sizes="(max-width: 760px) 100vw, 50vw"):
             f'sizes="{sizes}" alt="{escape(alt)}" {load}>')
 
 
-def page(path, title, description, body, current=None, robots=None, extra_head="", cta_bar=True):
+def page(path, title, description, body, current=None, robots=None, extra_head="", cta_bar=True, og="og.jpg"):
     robots = robots or ("index, follow" if path in PUBLIC else "noindex, nofollow")
     url = SITE + ("/" if path == "index.html" else "/" + path[:-5])
     nav = "".join(
@@ -62,8 +62,17 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(description)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/img/v2/og.jpg">
+<meta property="og:site_name" content="Sundew">
+<meta property="og:image" content="{SITE}/img/v2/{og}?{V}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sundew: private airbrush tanning in Dallas">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}/img/v2/{og}?{V}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -469,7 +478,7 @@ page("gift.html", "Gift cards — Sundew", "Give the glow: Sundew gift cards for
 <h1>Give the <em>glow.</em></h1>
 <p class="lead">A private airbrush tan, brought to their door. Sent by email in minutes, used on any Sundew booking, and it never expires.</p>
 <div id="gift-body"><p class="hint">Loading…</p></div>
-</div></div></section>""" + APP_JS, current="/gift", cta_bar=False)
+</div></div></section>""" + APP_JS, current="/gift", cta_bar=False, og="og-gift.jpg")
 
 page("event.html", "Book — Sundew", "Book your spot with Sundew.", """<section class="app-page"><div class="wrap"><div class="col" data-app="event">
 <div id="event-head"><p class="hint">Loading…</p></div>
