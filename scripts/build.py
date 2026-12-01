@@ -46,7 +46,7 @@ def page(path, title, description, body, current=None, robots=None):
   <div class="bar">
     <a class="logo" href="/">SUNDEW</a>
     <nav class="nav" aria-label="Main">{nav}</nav>
-    <a class="btn book" href="{ACUITY}">Book Now</a>
+    <a class="btn book" href="/book">Book Now</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-label="Menu"><span></span><span></span></button>
   </div>
 </header>
@@ -85,7 +85,7 @@ def signature():
       <p>$150 - Our custom airbrush spray tan offered in the comfort of your very own home.</p>
       <p><strong>Includes</strong>:<br>&bull; One Custom Airbrush Spray Tan.</p>
     </div>
-    <p class="action"><a class="btn" href="{ACUITY_SIGNATURE}">Book Now</a></p>
+    <p class="action"><a class="btn" href="/book">Book Now</a></p>
   </div>
 </section>"""
 
