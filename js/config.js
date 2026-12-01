@@ -1,6 +1,6 @@
 /* Site settings. Change these values; nothing else needs editing. */
 window.SUNDEW = {
-  email: "business@sundewgroup.com",
+  email: "hello@sundewgroup.com",
 
   /* Where the inquiry form sends messages. While empty, the form opens the
      visitor's email app addressed to the email above. Paste a form-service

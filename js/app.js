@@ -151,38 +151,50 @@ async function ensureReady(el) {
 
 // ---------- booking page (/book) ----------
 async function bookingPage(root) {
-  const state = { service: null, date: null, start: null };
+  const state = { service: null, date: null, start: null, guests: 1 };
+  const isGroup = s => (s.max_guests || 1) > 1;
+  const total = () => state.service.price_cents * state.guests;
   const { services } = await (await fetch("/api/services")).json();
   const pick = $("#step-service", root), dates = $("#step-date", root), times = $("#step-time", root), finish = $("#step-finish", root);
 
   pick.innerHTML = services.map(s => `
     <button class="choice" type="button" data-id="${esc(s.id)}">
       <span class="choice-name">${esc(s.name)}</span>
-      <span class="choice-meta">${money(s.price_cents)} &middot; ${s.duration_min} min</span>
+      <span class="choice-meta">${isGroup(s) ? `${money(s.price_cents)} a person &middot; ${s.min_guests} guests or more` : `${money(s.price_cents)} &middot; ${s.duration_min} min`}</span>
       <span class="choice-desc">${esc(s.description)}</span>
     </button>`).join("");
   pick.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
     pick.querySelectorAll(".choice").forEach(x => x.classList.toggle("on", x === b));
-    state.service = services.find(s => s.id === b.dataset.id); state.start = null;
+    state.service = services.find(s => s.id === b.dataset.id); state.start = null; state.date = null;
+    state.guests = isGroup(state.service) ? state.service.min_guests : 1;
     drawDates(); times.innerHTML = ""; finish.innerHTML = "";
   }));
 
   function drawDates() {
     const today = new Date(); const days = [];
     for (let i = 0; i < 28; i++) days.push(new Date(today.getTime() + i * 864e5));
-    dates.innerHTML = `<h2 class="step-title">Choose a day</h2><div class="days">${days.map(d => {
+    const g = state.service, guestPicker = isGroup(g) ? `<h2 class="step-title">How many guests?</h2>
+      <div class="guests"><button class="day" type="button" data-step="-1" aria-label="Fewer guests">&minus;</button><strong class="guest-n">${state.guests}</strong><button class="day" type="button" data-step="1" aria-label="More guests">+</button>
+      <span class="hint guest-total">${money(total())} total &middot; about ${g.duration_min * state.guests} min</span></div>` : "";
+    dates.innerHTML = guestPicker + `<h2 class="step-title">Choose a day</h2><div class="days">${days.map(d => {
       const ds = localDate(d);
       return `<button class="day" type="button" data-date="${ds}"><span>${new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(d)}</span><strong>${new Intl.DateTimeFormat("en-US", { timeZone: TZ, day: "numeric" }).format(d)}</strong><span>${new Intl.DateTimeFormat("en-US", { timeZone: TZ, month: "short" }).format(d)}</span></button>`;
     }).join("")}</div>`;
-    dates.querySelectorAll(".day").forEach(b => b.addEventListener("click", () => {
-      dates.querySelectorAll(".day").forEach(x => x.classList.toggle("on", x === b));
+    dates.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
+      state.guests = Math.min(g.max_guests, Math.max(g.min_guests, state.guests + Number(b.dataset.step)));
+      $(".guest-n", dates).textContent = state.guests;
+      $(".guest-total", dates).innerHTML = `${money(total())} total &middot; about ${g.duration_min * state.guests} min`;
+      state.start = null; finish.innerHTML = ""; if (state.date) drawTimes();
+    }));
+    dates.querySelectorAll(".day[data-date]").forEach(b => b.addEventListener("click", () => {
+      dates.querySelectorAll(".day[data-date]").forEach(x => x.classList.toggle("on", x === b));
       state.date = b.dataset.date; state.start = null; finish.innerHTML = ""; drawTimes();
     }));
   }
 
   async function drawTimes() {
     times.innerHTML = `<p class="hint">Finding open times…</p>`;
-    const { slots } = await (await fetch(`/api/slots?service=${encodeURIComponent(state.service.id)}&date=${state.date}`)).json();
+    const { slots } = await (await fetch(`/api/slots?service=${encodeURIComponent(state.service.id)}&date=${state.date}&guests=${state.guests}`)).json();
     times.innerHTML = `<h2 class="step-title">Choose a time</h2>` + (slots.length
       ? `<div class="times">${slots.map(s => `<button class="time" type="button" data-start="${s}">${fmtTime(s)}</button>`).join("")}</div>`
       : `<p class="hint">No open times that day. Please try another day.</p>`);
@@ -199,7 +211,7 @@ async function bookingPage(root) {
     try { me = await ensureReady(holder); } catch (err) { holder.innerHTML = `<p class="status">${esc(err.message)}</p>`; return; }
     finish.innerHTML = `
       <h2 class="step-title">Confirm your appointment</h2>
-      <p class="summary"><strong>${esc(state.service.name)}</strong><br>${fmtWhen(state.start)}<br>${money(state.service.price_cents)}, charged after your appointment to your ${esc(me.card.brand)} ending ${esc(me.card.last4)}</p>
+      <p class="summary"><strong>${esc(state.service.name)}</strong>${isGroup(state.service) ? ` for ${state.guests}` : ""}<br>${fmtWhen(state.start)}<br>${money(total())}, charged after your appointment to your ${esc(me.card.brand)} ending ${esc(me.card.last4)}</p>
       <form class="form" novalidate>
         ${state.service.needs_address ? `<label>Address for your appointment<input name="address" autocomplete="street-address" required placeholder="Street, unit, city"></label>` : ""}
         <label>Anything we should know? <small>(optional)</small><textarea name="notes" rows="3" placeholder="Gate code, parking, the event you're tanning for"></textarea></label>
@@ -210,7 +222,7 @@ async function bookingPage(root) {
     f.addEventListener("submit", async e => {
       e.preventDefault(); st.textContent = "Booking…";
       try {
-        await api("/api/bookings", { method: "POST", body: { service: state.service.id, start: state.start, address: f.address?.value, notes: f.notes.value } });
+        await api("/api/bookings", { method: "POST", body: { service: state.service.id, guests: state.guests, start: state.start, address: f.address?.value, notes: f.notes.value } });
         finish.innerHTML = `<h2 class="step-title">You're booked.</h2><p class="summary">${esc(state.service.name)}<br>${fmtWhen(state.start)}</p><p><a class="btn btn-dark" href="/account">See my appointments</a></p>`;
         times.innerHTML = ""; dates.innerHTML = "";
       } catch (err) { st.textContent = err.message; if (err.status === 409) drawTimes(); }

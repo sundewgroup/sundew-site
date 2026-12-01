@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { statements } from "../lib/schema.js";
+import { statements, MIGRATIONS } from "../lib/schema.js";
 import { localToUtc } from "../lib/time.js";
 
 import * as config from "../functions/api/config.js";
@@ -51,6 +51,7 @@ globalThis.fetch = async (url, opts = {}) => {
 
 const sqlite = new DatabaseSync(":memory:");
 for (const st of statements()) sqlite.exec(st);
+for (const m of MIGRATIONS) { try { sqlite.exec(m); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; } }
 const env = { DB: d1(sqlite), RESEND_API_KEY: "re_test", STRIPE_SECRET_KEY: "sk_test_x", STRIPE_PUBLISHABLE_KEY: "pk_test_x" };
 
 async function call(mod, method, path, { tok, body, params } = {}) {
@@ -80,7 +81,9 @@ test("public config and services", async () => {
   const c = await call(config, "GET", "/api/config");
   assert.equal(c.data.emailReady, true);
   const s = await call(services, "GET", "/api/services");
-  assert.deepEqual(s.data.services.map(x => x.id), ["signature", "bridal"]);
+  assert.deepEqual(s.data.services.map(x => x.id), ["signature", "bridal", "party"]);
+  const party = s.data.services.find(x => x.id === "party");
+  assert.equal(party.price_cents, 11500); assert.equal(party.min_guests, 4);
 });
 
 test("signed-out users cannot see a portal or book", async () => {
@@ -149,6 +152,23 @@ test("private event: 15-minute slots fill up and block the public calendar", asy
   assert.ok(!pub.includes(at(12 * 60 + 45)));  // 12:45-13:45 + travel overlaps 13:30 setup
   assert.ok(!pub.includes(at(15 * 60 + 30)));  // 15:30 would need travel from 15:00, but the event packs up until 15:30
   assert.ok(pub.includes(at(16 * 60)));        // 16:00 (travel from 15:30) is open
+});
+
+
+test("party bookings: priced per guest, four or more, longer appointment", async () => {
+  assert.equal((await call(slots, "GET", `/api/slots?service=party&date=${D}&guests=3`)).status, 400);
+  const open = (await call(slots, "GET", `/api/slots?service=party&date=${D}&guests=5`)).data.slots;
+  assert.ok(open.includes(at(16 * 60)));
+  assert.ok(!open.includes(at(18 * 60)));      // 5 guests x 20 min would run past 7 PM
+  const few = await call(bookings, "POST", "/api/bookings", { tok: A, body: { service: "party", guests: 3, start: at(16 * 60), address: "2 Elm St, Dallas" } });
+  assert.equal(few.status, 400);
+  const r = await call(bookings, "POST", "/api/bookings", { tok: A, body: { service: "party", guests: 5, start: at(16 * 60), address: "2 Elm St, Dallas", notes: "Bachelorette" } });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const row = sqlite.prepare("SELECT price_cents, guests, notes, starts_at, ends_at FROM bookings WHERE id = ?").get(r.data.id);
+  assert.equal(row.price_cents, 57500);
+  assert.equal(row.guests, 5);
+  assert.equal(row.notes, "Party of 5. Bachelorette");
+  assert.equal((new Date(row.ends_at) - new Date(row.starts_at)) / 6e4, 100);
 });
 
 test("portal lists appointments; clients can cancel their own only", async () => {

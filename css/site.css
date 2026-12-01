@@ -337,3 +337,6 @@ a:hover > .arr { transform: translateX(4px); }
 .hour-row { display: grid; grid-template-columns: 9rem 7rem auto 7rem; gap: .6rem; align-items: center; }
 .hour-row input[type=time] { width: 100%; }
 @media (max-width: 560px) { .admin-appt { grid-template-columns: 1fr; gap: .3rem; } .hour-row { grid-template-columns: 1fr 1fr; } .hour-row span { display: none; } }
+.guests { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.guests .day { width: 3rem; padding: .6rem 0; font-size: 1.2rem; }
+.guests .guest-n { font-size: 1.6rem; min-width: 2ch; text-align: center; }

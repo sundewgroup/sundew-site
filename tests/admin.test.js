@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { statements } from "../lib/schema.js";
+import { statements, MIGRATIONS } from "../lib/schema.js";
 import { localToUtc } from "../lib/time.js";
 
 import * as me from "../functions/api/me.js";
@@ -52,6 +52,7 @@ globalThis.fetch = async (url, opts = {}) => {
 
 const sqlite = new DatabaseSync(":memory:");
 for (const st of statements()) sqlite.exec(st);
+for (const m of MIGRATIONS) { try { sqlite.exec(m); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; } }
 const env = { DB: d1(sqlite), RESEND_API_KEY: "re", STRIPE_SECRET_KEY: "sk_test_x", ADMIN_EMAILS: "boss@sundew.test" };
 
 async function call(mod, method, path, { tok, body, params } = {}) {
@@ -216,7 +217,7 @@ test("emails: confirmation, thank-you with shade, and one reminder the day befor
 
 import * as contact from "../functions/api/contact.js";
 
-test("contact form: saves, emails business@ with reply-to, ignores spam, rate-limits", async () => {
+test("contact form: saves, emails hello@ with reply-to, ignores spam, rate-limits", async () => {
   const post = (fields, ip = "1.2.3.4") => {
     const fd = new FormData(); for (const [k, v] of Object.entries(fields)) fd.append(k, v);
     return contact.onRequestPost({ request: new Request("https://x.test/api/contact", { method: "POST", body: fd, headers: { "CF-Connecting-IP": ip } }), env });
@@ -227,7 +228,7 @@ test("contact form: saves, emails business@ with reply-to, ignores spam, rate-li
   assert.equal(r.status, 200);
   const m = sent.at(-1);
   assert.equal(sent.length, n + 1);
-  assert.equal(m.to[0], "business@sundewgroup.com");
+  assert.equal(m.to[0], "hello@sundewgroup.com");
   assert.equal(m.reply_to, "kim@example.com");
   assert.match(m.subject, /Bridal from Kim Lee/);
   assert.equal(sqlite.prepare("SELECT emailed FROM messages ORDER BY id DESC").get().emailed, 1);

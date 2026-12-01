@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env }) {
   const ipHash = await sha256("contact:" + (request.headers.get("CF-Connecting-IP") || "unknown"));
   const since = new Date(Date.now() - 36e5).toISOString();
   const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE ip_hash = ? AND created_at > ?").bind(ipHash, since).first();
-  if (n >= 5) return fail("Too many messages. Please email business@sundewgroup.com.", 429);
+  if (n >= 5) return fail("Too many messages. Please email hello@sundewgroup.com.", 429);
 
   const r = await env.DB.prepare("INSERT INTO messages (name, email, phone, topic, event_date, message, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?)")
     .bind(name, email, phone || null, topic, date || null, message, ipHash).run();
@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
   const rows = [["Name", name], ["Email", email], ["Phone", phone], ["Help with", topic], ["Event or wedding date", date]].filter(x => x[1]);
   try {
     await sendEmail(env, {
-      to: env.CONTACT_TO || "business@sundewgroup.com",
+      to: env.CONTACT_TO || "hello@sundewgroup.com",
       replyTo: email,
       subject: `Website inquiry: ${topic} from ${name}`,
       text: rows.map(([k, v]) => `${k}: ${v}`).join("\n") + "\n\n" + message + "\n\n(Reply to this email to answer them directly.)",

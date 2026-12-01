@@ -11,7 +11,7 @@ PHONE = "(972) 677-9076"
 PHONE_TEL = "+19726779076"
 SMS = "sms:+19726779076"
 SITE = "https://www.sundewgroup.com"
-V = "v=20"  # bump to bust caches when css/js change
+V = "v=21"  # bump to bust caches when css/js change
 PUBLIC = ["index.html", "spray-tans.html", "bridal-events.html", "partners.html", "terms.html", "waiver-of-liability.html"]
 
 NAV = [("/spray-tans", "The tan"), ("/bridal-events", "Brides &amp; groups"),
@@ -88,7 +88,7 @@ def page(path, title, description, body, current=None, robots=None, extra_head="
     <p class="foot-mark">sundew</p>
     <div class="foot-cols">
       <div><h2>Visit</h2><a href="/book">Book a tan</a><a href="/spray-tans">The tan</a><a href="/bridal-events">Brides &amp; groups</a><a href="/partners">Partners</a></div>
-      <div><h2>Say hi</h2><a href="tel:{PHONE_TEL}">{PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="mailto:business@sundewgroup.com">business@sundewgroup.com</a><a href="{INSTAGRAM}">@sundewdallas</a></div>
+      <div><h2>Say hi</h2><a href="tel:{PHONE_TEL}">{PHONE}</a><a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a><a href="{INSTAGRAM}">@sundewdallas</a></div>
       <div><h2>Fine print</h2><a href="/account">My account</a><a href="/terms">Terms</a><a href="/waiver-of-liability">Waiver</a></div>
     </div>
     <p class="foot-note">Private airbrush tanning in Highland Park, Turtle Creek and select Dallas neighborhoods. By appointment, Tuesday to Saturday, 9 to 7. &copy; Sundew <span id="year">2026</span></p>
@@ -155,7 +155,7 @@ def how():
 MENU = [
     ("The Signature", "A custom airbrush tan at your door, mixed for your skin and how dark you actually want to go.", "$150", "Book", "/book"),
     ("The Bride", "Your trial tan three weeks out and your wedding tan two days before. One formula, locked in.", "$275", "Book", "/book"),
-    ("The Party", "Bridal parties, bachelorettes and girls&rsquo; nights, tanned back to back in the suite. Four guests or more.", "$115 a person", "Plan it", "/bridal-events#contact"),
+    ("The Party", "Bridal parties, bachelorettes and girls&rsquo; nights, tanned back to back in the suite. Four guests or more.", "$115 a person", "Book", "/book"),
 ]
 
 
@@ -270,7 +270,7 @@ def contact(title="Planning something bigger?", text="Bridal parties, events, pa
     <div class="intro">
       <h2 class="section-title">{title}</h2>
       <p>{text}</p>
-      <p>Rather talk? Call or text <a href="tel:{PHONE_TEL}">{PHONE}</a>, or email <a href="mailto:business@sundewgroup.com">business@sundewgroup.com</a>.</p>
+      <p>Rather talk? Call or text <a href="tel:{PHONE_TEL}">{PHONE}</a>, or email <a href="mailto:hello@sundewgroup.com">hello@sundewgroup.com</a>.</p>
     </div>
     <form class="form" id="inquiry" novalidate>
       <div class="row">
